@@ -1,0 +1,185 @@
+@import "tailwindcss";
+
+/* Sticky stacking only where a whole card fits under its offset. */
+@custom-variant stack (@media (min-width: 1024px) and (min-height: 700px), (min-width: 768px) and (min-height: 800px));
+
+@theme {
+  --color-canvas: #f7f7f5;
+  --color-obsidian: #0b0d10;
+  --color-obsidian-2: #12151a;
+  --color-hairline: #e2e4e8;
+  --color-ink: #0b0d10;
+  --color-muted: #5a6270;
+  --color-muted-dark: #9aa3b2;
+  /* Brand: electric cyan + industrial indigo from the isometric mark. */
+  --color-signal: #00aeef;
+  --color-signal-deep: #2e3192;
+  /* Cyan darkened to pass 4.5:1 for text and focus rings on light surfaces. */
+  --color-signal-ink: #0072a3;
+  /* Validation stays red — errors should never read as brand colour. */
+  --color-danger: #d92d20;
+
+  --font-display: "Space Grotesk", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "IBM Plex Sans Arabic", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --ease-industrial: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.lenis) { scroll-behavior: smooth; }
+  }
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection { background: var(--color-signal-deep); color: #fff; }
+  :focus-visible {
+    outline: 2px solid var(--color-signal-ink);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  /* Arabic script joins letters — never letter-space it. */
+  html[dir="rtl"] [class*="tracking-"] { letter-spacing: 0 !important; }
+  html[dir="rtl"] .font-display { font-family: "IBM Plex Sans Arabic", var(--font-display); }
+}
+
+/* Refinery backdrop: whole layers animate opacity/transform only. */
+@keyframes pz-twinkle { 0%, 100% { opacity: 0.95; } 50% { opacity: 0.55; } }
+@keyframes pz-haze { from { transform: translate3d(-6%, 0, 0); } to { transform: translate3d(6%, 0, 0); } }
+.pz-twinkle { animation: pz-twinkle 5s ease-in-out infinite; will-change: opacity; }
+.pz-twinkle-1 { animation-duration: 6.5s; animation-delay: -2s; }
+.pz-twinkle-2 { animation-duration: 8s; animation-delay: -5s; }
+.pz-twinkle-3 { animation-duration: 4.2s; animation-delay: -1s; }
+.pz-haze { animation: pz-haze 60s ease-in-out infinite alternate; }
+.pz-haze-slow { animation-duration: 90s; animation-direction: alternate-reverse; }
+[data-slot="refinery"][data-paused] * { animation-play-state: paused; }
+
+/*
+ * Mechanical backdrop. --pz-hex is the reveal hexagon's circumradius: it starts as
+ * the on-stage mark's own (see stageLogoSize) and ends past the viewport corners.
+ */
+@property --pz-hex { syntax: "<length>"; inherits: true; initial-value: 0px; }
+.pz-hex-reveal {
+  --pz-hex: clamp(56px, 12vmin, 92px);
+  opacity: 0;
+  transition: --pz-hex 1.2s var(--ease-industrial), opacity 0.3s linear;
+}
+.pz-hex-reveal[data-show] { --pz-hex: 90vmax; opacity: 1; }
+.pz-hex-edge { opacity: 0.9; transition: opacity 1.2s linear; }
+[data-show] > .pz-hex-edge { opacity: 0; }
+
+/* Hero plant. Supplied equipment energises after --pz-on once the intro hands off. */
+.pz-infra { opacity: 0; transition: opacity 1.1s var(--ease-industrial); }
+.pz-supplied { opacity: 0; transition: opacity 0.7s var(--ease-industrial) var(--pz-on); }
+.pz-plant[data-live] .pz-infra, .pz-plant[data-live] .pz-supplied { opacity: 1; }
+.pz-plant[data-still] :is(.pz-infra, .pz-supplied, .pz-flow) { transition-delay: 0s; }
+.pz-flow { opacity: 0; stroke-dasharray: 4 12; animation: pz-flow 1.1s linear infinite; transition: opacity 0.6s linear var(--pz-on); }
+.pz-plant[data-live] .pz-flow { opacity: 0.55; }
+.pz-surge { opacity: 0; stroke-dasharray: 8 100; }
+.pz-plant[data-live] .pz-surge { animation: pz-surge 6.4s linear infinite; }
+.pz-spin { animation: pz-spin 2.4s linear infinite; }
+.pz-led { animation: pz-led 4s steps(1) infinite; }
+.pz-signal { transform-box: fill-box; transform-origin: center; animation: pz-signal 3s linear infinite; }
+@keyframes pz-shimmer { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+.pz-shimmer { animation: pz-shimmer 5s ease-in-out infinite; }
+@keyframes pz-beacon { 0%, 100% { opacity: 0.15; } 45%, 60% { opacity: 1; } }
+.pz-beacon { animation: pz-beacon 2.8s ease-in-out infinite; }
+.pz-heat { opacity: 0; animation: pz-heat 4s linear infinite; }
+@keyframes pz-flow { to { stroke-dashoffset: -16; } }
+@keyframes pz-surge { 0% { opacity: 1; stroke-dashoffset: 108; } 16% { opacity: 1; stroke-dashoffset: 8; } 16.1%, 100% { opacity: 0; stroke-dashoffset: 8; } }
+@keyframes pz-spin { to { transform: rotate(360deg); } }
+@keyframes pz-led { 0%, 100% { opacity: 1; } 55% { opacity: 0.25; } 62% { opacity: 1; } 80% { opacity: 0.25; } 85% { opacity: 1; } }
+@keyframes pz-signal { from { transform: scale(0.15); opacity: 0.8; } to { transform: scale(1); opacity: 0; } }
+@keyframes pz-heat { 0% { transform: translateY(8px); opacity: 0; } 35% { opacity: 0.28; } 100% { transform: translateY(-26px); opacity: 0; } }
+/* Lifted copy of the hovered unit; moving units are lit in place. */
+.pz-lift { filter: brightness(1.4) drop-shadow(0 0 6px rgba(0, 174, 239, 0.75)); }
+.pz-plant [data-moving]:hover { filter: brightness(1.35) drop-shadow(0 0 5px rgba(0, 174, 239, 0.75)); }
+.pz-wave { stroke-dasharray: 3 1.2; animation: pz-wave 1.6s linear infinite; }
+@keyframes pz-wave { to { stroke-dashoffset: -8.4; } }
+.pz-bar { transform-box: fill-box; transform-origin: 50% 100%; animation: pz-bar 2.6s ease-in-out infinite; }
+@keyframes pz-bar { 0%, 100% { transform: scaleY(0.35); } 40% { transform: scaleY(1.5); } 70% { transform: scaleY(0.7); } }
+.pz-belt { stroke-dasharray: 2 4; animation: pz-belt 0.5s linear infinite; }
+@keyframes pz-belt { to { stroke-dashoffset: -6; } }
+.pz-slats { stroke-dasharray: 1.2 7; animation: pz-slats 1s linear infinite; }
+@keyframes pz-slats { to { stroke-dashoffset: -8.2; } }
+.pz-valve { fill: #34d399; animation: pz-valve 8s steps(1) infinite; }
+@keyframes pz-valve { 0% { fill: #34d399; } 50% { fill: #fbbf24; } 60%, 100% { fill: #34d399; } }
+/* Service road, substation to utility bay and back, with two maintenance stops. */
+.pz-route { transform: translate(230px, 784.8px); animation: pz-route 46s ease-in-out infinite alternate; }
+.pz-route-b { transform: translate(1046px, 604.7px); animation-delay: -27s; }
+@keyframes pz-route {
+  0%, 4% { transform: translate(230px, 784.8px); }
+  16%, 24% { transform: translate(415px, 678px); }
+  37% { transform: translate(600px, 571.2px); }
+  52% { transform: translate(852px, 716.7px); }
+  66%, 74% { transform: translate(1046px, 604.7px); }
+  92%, 100% { transform: translate(1240px, 492.8px); }
+}
+.pz-head-x { opacity: 0; animation: pz-head-x 46s steps(1) infinite alternate; }
+.pz-head-y { animation: pz-head-y 46s steps(1) infinite alternate; }
+.pz-route-b :is(.pz-head-x, .pz-head-y) { animation-delay: -27s; }
+@keyframes pz-head-x { 0% { opacity: 0; } 37% { opacity: 1; } 52%, 100% { opacity: 0; } }
+@keyframes pz-head-y { 0% { opacity: 1; } 37% { opacity: 0; } 52%, 100% { opacity: 1; } }
+/* Hero headline face; Arabic keeps its own script face. */
+/* Hero headline: Bai Jamjuree (bundled via @fontsource). Arabic keeps its own script face. */
+.font-hook { font-family: "Bai Jamjuree", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif; }
+html[dir="rtl"] .font-hook { font-family: "IBM Plex Sans Arabic", "Bai Jamjuree", sans-serif; }
+/* Hero headline cursor. */
+.pz-caret { animation: pz-caret 1.1s steps(1) infinite; }
+@keyframes pz-caret { 50% { opacity: 0; } }
+/* Background grid energy ripple. */
+.pz-ripple {
+  -webkit-mask-image: linear-gradient(115deg, transparent 38%, #000 50%, transparent 62%);
+  mask-image: linear-gradient(115deg, transparent 38%, #000 50%, transparent 62%);
+  opacity: 0.1;
+  animation: pz-ripple 8s ease-in-out infinite;
+}
+.pz-ripple-grid { animation: pz-ripple-back 8s ease-in-out infinite; }
+@keyframes pz-ripple { 0% { transform: translate3d(-60%, 0, 0); opacity: 0.04; } 50% { opacity: 0.14; } 100% { transform: translate3d(60%, 0, 0); opacity: 0.04; } }
+@keyframes pz-ripple-back { 0% { transform: translate3d(60%, 0, 0); } 100% { transform: translate3d(-60%, 0, 0); } }
+/* Plant: floor light, reticles, load mode. */
+.pz-pool { opacity: 0.7; transition: opacity 0.8s var(--ease-industrial); }
+.pz-plant[data-surge] .pz-pool { opacity: 1; }
+.pz-reticle { transform-box: fill-box; transform-origin: center; animation: pz-reticle 2.8s ease-out infinite; }
+@keyframes pz-reticle { from { transform: scale(0.5); opacity: 0.8; } to { transform: scale(1.6); opacity: 0; } }
+.pz-plant [data-moving][data-hot] { filter: brightness(1.35) drop-shadow(0 0 5px rgba(0, 174, 239, 0.75)); }
+.pz-surge-wave { stroke-dasharray: 0.08 1.2; stroke-dashoffset: 0.08; opacity: 0; animation: pz-surge-wave 2.2s linear forwards; }
+@keyframes pz-surge-wave { 0% { opacity: 1; stroke-dashoffset: 0.08; } 92% { opacity: 1; } 100% { opacity: 0; stroke-dashoffset: -1; } }
+.pz-surge-node { transform-box: fill-box; transform-origin: center; opacity: 0; animation: pz-surge-node 0.9s ease-out forwards; }
+@keyframes pz-surge-node { from { transform: scale(0.3); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+.pz-plant[data-paused] * { animation-play-state: paused !important; }
+/* Product blueprints reuse the plant's motion classes outside .pz-plant. */
+.pz-bp .pz-flow { opacity: 0.6; transition: none; }
+.pz-bp[data-paused] * { animation-play-state: paused !important; }
+
+/* Brand marquee */
+@keyframes pz-marquee { to { transform: translate3d(-50%, 0, 0); } }
+@keyframes pz-marquee-reverse { from { transform: translate3d(-50%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+.pz-marquee-track { animation: pz-marquee 48s linear infinite; will-change: transform; }
+.pz-marquee-track--reverse { animation-name: pz-marquee-reverse; }
+.pz-marquee:hover .pz-marquee-track,
+.pz-marquee:focus-within .pz-marquee-track { animation-play-state: paused; }
+
+/* Outlined display type for the footer wordmark */
+.pz-outline-text {
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(255 255 255 / 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pz-marquee-track, [data-slot="refinery"] * { animation: none; }
+  .pz-plant * { animation: none !important; transition-delay: 0s !important; }
+  .pz-bp * { animation: none !important; }
+  .pz-surge, .pz-heat, .pz-surge-wave, .pz-surge-node, .pz-ripple { display: none; }
+  .pz-caret { animation: none !important; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+}
