@@ -2,6 +2,7 @@ import { useCallback, useRef } from 'react';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { ThreeStage, loadImage, type StageContext, type StageScene } from './ThreeStage';
+import { asset } from '../../lib/asset';
 
 /**
  * DIV-02 stage: a family of ABB-style low-voltage wall drives on a machined plinth.
@@ -11,7 +12,7 @@ import { ThreeStage, loadImage, type StageContext, type StageScene } from './Thr
  * numbers or datasheet figures appear anywhere.
  */
 
-const ABB_EMBLEM = '/images/abb-logo.png';
+const ABB_EMBLEM = asset('images/abb-logo.png');
 const EMBLEM_ASPECT = 342 / 152;
 
 // ── Operating curve ────────────────────────────────────────────────────────

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { ThreeStage, loadImage, type StageContext, type StageScene } from './ThreeStage';
+import { asset } from '../../lib/asset';
 
 /**
  * DIV-01 stage: a procedural TEFC severe-duty motor in the ABB Baldor-Reliance
@@ -145,7 +146,7 @@ function buildMotor({ renderer, invalidate }: StageContext): StageScene {
 
 // ── Nameplate ──────────────────────────────────────────────────────────────
 
-const ABB_EMBLEM = '/images/abb-logo.png';
+const ABB_EMBLEM = asset('images/abb-logo.png');
 
 /**
  * Brushed-metal rating plate bent to the frame's curvature, with corner rivets.

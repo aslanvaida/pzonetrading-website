@@ -1,3 +1,5 @@
+import { asset } from './asset';
+
 export type Lang = 'en' | 'ar';
 export type PillarId = 'motors' | 'vfd' | 'lv' | 'mpt' | 'cm';
 
@@ -171,9 +173,9 @@ export const COMPANY = {
 /** Product photos from the original site, for the three showcased solutions. */
 export const SHOWCASE_IMAGES: Partial<Record<PillarId, { src: string; position?: string }>> = {
   // Anchored so the 16:10 crop only removes empty backdrop, never the product.
-  motors: { src: '/images/solutions/motors.webp', position: '50% 100%' },
-  lv: { src: '/images/solutions/LV.webp' },
-  vfd: { src: '/images/solutions/MPT.webp', position: '50% 0%' },
+  motors: { src: asset('images/solutions/motors.webp'), position: '50% 100%' },
+  lv: { src: asset('images/solutions/LV.webp') },
+  vfd: { src: asset('images/solutions/MPT.webp'), position: '50% 0%' },
 };
 
 /** OEM logos in public/images/brands, in sheet order (8 rows × 5). */
@@ -186,7 +188,7 @@ export const OEM_BRANDS = [
   ['megger', 'Megger'], ['sick', 'SICK'], ['norgren', 'Norgren'], ['prominent', 'ProMinent'], ['jaquet', 'Jaquet'],
   ['omron', 'Omron'], ['rexroth', 'Rexroth'], ['ge', 'General Electric'], ['swagelok', 'Swagelok'], ['hydac', 'HYDAC'],
   ['pepperl-fuchs', 'Pepperl+Fuchs'], ['lapp', 'LAPP'], ['dodge', 'Dodge'], ['hy-lok', 'Hy-Lok'], ['wika', 'WIKA'],
-].map(([slug, name]) => ({ slug, name, src: `/images/brands/${slug}.png` }));
+].map(([slug, name]) => ({ slug, name, src: asset(`images/brands/${slug}.png`) }));
 
 const en: Content = {
   nav: {

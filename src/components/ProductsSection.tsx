@@ -4,6 +4,7 @@ import { useLang } from '../lib/i18n';
 import { ArrowSlide, CONTAINER } from './ui';
 import { CornerMarks, StackingCard, StackingDeck } from './ui/css-image-stacking';
 import { OemNameplate } from './products/OemNameplate';
+import { asset } from '../lib/asset';
 // three.js is large: the 3D stages load in their own chunks, after the hero.
 const Motor3DShowcase = lazy(() => import('./products/Motor3DShowcase').then((m) => ({ default: m.Motor3DShowcase })));
 const Vfd3DShowcase = lazy(() => import('./products/Vfd3DShowcase').then((m) => ({ default: m.Vfd3DShowcase })));
@@ -18,15 +19,15 @@ const SHOWCASES: Partial<Record<PillarId, {
 }>> = {
   motors: {
     Stage: Motor3DShowcase,
-    badge: { src: '/images/abb-baldor-reliance-logo-trimmed.png', alt: 'ABB Baldor-Reliance', width: 1271, height: 347, code: 'ABB (IEC) & Baldor (NEMA)' },
+    badge: { src: asset('images/abb-baldor-reliance-logo-trimmed.png'), alt: 'ABB Baldor-Reliance', width: 1271, height: 347, code: 'ABB (IEC) & Baldor (NEMA)' },
   },
   vfd: {
     Stage: Vfd3DShowcase,
-    badge: { src: '/images/abb-logo.png', alt: 'ABB', width: 342, height: 152, code: 'ABB (IEC) // LV DRIVES' },
+    badge: { src: asset('images/abb-logo.png'), alt: 'ABB', width: 342, height: 152, code: 'ABB (IEC) // LV DRIVES' },
   },
   mpt: {
     Stage: Sleevoil3DShowcase,
-    badge: { src: '/images/dodge-logo-trimmed.png', alt: 'Dodge — an RBC company', width: 523, height: 206, code: 'DODGE // AN RBC COMPANY' },
+    badge: { src: asset('images/dodge-logo-trimmed.png'), alt: 'Dodge — an RBC company', width: 523, height: 206, code: 'DODGE // AN RBC COMPANY' },
   },
 };
 

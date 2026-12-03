@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { ThreeStage, loadImage, type StageContext, type StageScene } from './ThreeStage';
+import { asset } from '../../lib/asset';
 
 /**
  * DIV-03 stage: a split cast-iron pillow block housing around a self-aligning split
@@ -11,7 +12,7 @@ import { ThreeStage, loadImage, type StageContext, type StageScene } from './Thr
  * are no part numbers or model codes.
  */
 
-const DODGE_LOGO = '/images/dodge-logo-trimmed.png';
+const DODGE_LOGO = asset('images/dodge-logo-trimmed.png');
 
 export type ExplodeMode = 'auto' | 'exploded' | 'assembled';
 const STILL_EXPLODE = 0.55; // reduced motion: partly open so liner and housing both read
