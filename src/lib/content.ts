@@ -108,6 +108,10 @@ export interface Content {
   };
   /** #solutions: Solution 01, cross-brand motor replacement. */
   solution01: {
+    /** Top-level Solutions header above the solution panels. */
+    sectionEyebrow: string;
+    sectionTitle: string;
+    sectionSub: string;
     eyebrow: string;
     title: string;
     body: string;
@@ -126,12 +130,6 @@ export interface Content {
     play: string;
     pause: string;
     stageNav: string;
-  };
-  lifecycle: {
-    label: string;
-    title: string;
-    phase: string;
-    steps: { title: string; body: string }[];
   };
   contact: {
     label: string;
@@ -388,6 +386,9 @@ const en: Content = {
     ],
   },
   solution01: {
+    sectionEyebrow: 'SOLUTIONS // ENGINEERING & RETROFIT',
+    sectionTitle: 'Engineered Solutions',
+    sectionSub: 'Technical matching, cross-brand replacements, and lifecycle engineering tailored to maintain plant reliability.',
     eyebrow: 'SOLUTION 01 // ENGINEERING & RETROFIT',
     title: 'CROSS-BRAND MOTOR REPLACEMENT',
     body: 'Replacing obsolete, damaged or discontinued motors with suitable alternatives across leading manufacturers. PZT supports motor identification, technical matching and replacement solutions to help maintain equipment compatibility and operational reliability.',
@@ -402,29 +403,6 @@ const en: Content = {
     play: 'Play sequence',
     pause: 'Pause sequence',
     stageNav: 'Replacement sequence stages',
-  },
-  lifecycle: {
-    label: 'Concept to Commissioning',
-    title: 'One accountable path from load study to lifecycle support.',
-    phase: 'Phase',
-    steps: [
-      {
-        title: 'Consultation & Sizing',
-        body: 'Matching IEC/NEMA motors, drives, and LV switchgear to plant load specs.',
-      },
-      {
-        title: 'Sourcing & Supply',
-        body: 'Direct OEM procurement across ABB, Siemens, Schneider, Eaton, and Baldor-Reliance.',
-      },
-      {
-        title: 'Installation & Commissioning',
-        body: 'On-site integration, VFD parameterization, and safety testing.',
-      },
-      {
-        title: 'Retrofit, Monitoring & Repair',
-        body: 'ABB Ability condition monitoring, troubleshooting, and lifecycle maintenance.',
-      },
-    ],
   },
   contact: {
     label: 'Get in touch',
@@ -645,6 +623,9 @@ const ar: Content = {
     ],
   },
   solution01: {
+    sectionEyebrow: 'الحلول // الهندسة والتحديث',
+    sectionTitle: 'الحلول الهندسية',
+    sectionSub: 'مطابقة فنية، واستبدال عبر مختلف العلامات التجارية، وهندسة دورة حياة المعدات، للحفاظ على موثوقية المصنع.',
     eyebrow: 'الحل 01 // الهندسة والتحديث',
     title: 'استبدال المحركات عبر مختلف العلامات التجارية',
     body: 'استبدال المحركات المتقادمة أو التالفة أو المتوقفة عن الإنتاج ببدائل مناسبة من كبار المصنّعين. تدعم PZT تحديد المحرك والمطابقة الفنية وحلول الاستبدال، للمحافظة على توافق المعدات وموثوقية التشغيل.',
@@ -659,29 +640,6 @@ const ar: Content = {
     play: 'تشغيل التسلسل',
     pause: 'إيقاف التسلسل مؤقتًا',
     stageNav: 'مراحل تسلسل الاستبدال',
-  },
-  lifecycle: {
-    label: 'من الفكرة إلى التشغيل',
-    title: 'مسار واحد مسؤول من دراسة الأحمال إلى دعم دورة الحياة.',
-    phase: 'المرحلة',
-    steps: [
-      {
-        title: 'الاستشارة وتحديد المقاسات',
-        body: 'مطابقة محركات IEC/NEMA ومغيّرات السرعة ومعدات الجهد المنخفض مع مواصفات أحمال المصنع.',
-      },
-      {
-        title: 'التوريد والإمداد',
-        body: 'شراء مباشر من المصنّعين: ABB وSiemens وSchneider وEaton وBaldor-Reliance.',
-      },
-      {
-        title: 'التركيب والتشغيل',
-        body: 'التكامل في الموقع، وضبط معاملات مغيّرات السرعة، واختبارات السلامة.',
-      },
-      {
-        title: 'التحديث والمراقبة والإصلاح',
-        body: 'مراقبة الحالة عبر ABB Ability، وتحرّي الأعطال، وصيانة دورة الحياة.',
-      },
-    ],
   },
   contact: {
     label: 'تواصل معنا',

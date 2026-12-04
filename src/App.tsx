@@ -10,7 +10,6 @@ import { About } from './components/About';
 import { BrandMarquee } from './components/BrandMarquee';
 import { ProductsSection } from './components/ProductsSection';
 import { SmoothScroll, useLenis, usePauseScroll, useScrollToId } from './lib/smoothScroll';
-import { LifecycleTimeline } from './components/LifecycleTimeline';
 import { SolutionsSection } from './components/SolutionsSection';
 import { ContactRFQ, type QuotePreset } from './components/ContactRFQ';
 import { Footer } from './components/Footer';
@@ -111,7 +110,6 @@ function Page() {
         <About />
         <ProductsSection onRequestQuote={requestQuote} />
         <SolutionsSection onRequestQuote={requestQuote} />
-        <LifecycleTimeline />
         <BrandMarquee />
         <ContactRFQ preset={preset} />
       </main>

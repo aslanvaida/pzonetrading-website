@@ -24,8 +24,31 @@ function DraftingGrid() {
   );
 }
 
+/** Isometric grid (30° lines) behind the section header, faded out from the centre; matches #products. */
+function IsoGridBackdrop() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-x-0 -top-16 bottom-0 -z-10"
+      style={{
+        maskImage: 'radial-gradient(ellipse 60% 70% at 50% 50%, #000 20%, transparent 75%)',
+        WebkitMaskImage: 'radial-gradient(ellipse 60% 70% at 50% 50%, #000 20%, transparent 75%)',
+      }}
+    >
+      <svg className="h-full w-full">
+        <defs>
+          <pattern id="pz-solutions-iso" width="55.4256" height="32" patternUnits="userSpaceOnUse">
+            <path d="M0 0L55.4256 32M55.4256 0L0 32M27.7128 0V32" fill="none" stroke="#1E3A5F" strokeOpacity="0.55" strokeWidth="0.6" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#pz-solutions-iso)" />
+      </svg>
+    </div>
+  );
+}
+
 /**
- * Solutions: Solution 01, cross-brand motor replacement. Engineering narrative and
+ * Solutions: a top-level header, then Solution 01, cross-brand motor replacement. Engineering narrative and
  * manufacturer coverage on the left, the interactive replacement sequence on the right.
  */
 export function SolutionsSection({ onRequestQuote }: { onRequestQuote: (id: QuoteCategory) => void }) {
@@ -33,9 +56,19 @@ export function SolutionsSection({ onRequestQuote }: { onRequestQuote: (id: Quot
   const s = t.solution01;
 
   return (
-    <section id="solutions" aria-labelledby="solution01-title" className="relative scroll-mt-20 bg-[#070A10]/70 py-20 text-[#E6EDF5] md:py-28">
+    <section id="solutions" aria-labelledby="solutions-title" className="relative scroll-mt-20 border-t border-[#00AEEF]/20 bg-[#070A10]/70 pb-20 pt-24 text-[#E6EDF5] sm:pt-32 md:pb-28">
       <div className={CONTAINER}>
-        <div className="relative isolate rounded-[4px] border border-[#1E3A5F]/80 bg-[#0B111E]/80 p-5 backdrop-blur-md sm:p-7 lg:p-10">
+        {/* Section header: marks the move from the product portfolio into engineered solutions */}
+        <header className="relative isolate flex flex-col items-center px-6 pb-14 text-center sm:pb-16">
+          <IsoGridBackdrop />
+          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#00AEEF] sm:text-xs">{s.sectionEyebrow}</p>
+          <h2 id="solutions-title" className="font-hook mt-5 text-3xl font-semibold leading-[1.1] tracking-[-0.02em] text-[#F8FAFC] sm:text-4xl lg:text-5xl">
+            {s.sectionTitle}
+          </h2>
+          <p className="mt-5 max-w-[60ch] text-[15px] leading-relaxed text-[#94A8BF] md:text-base">{s.sectionSub}</p>
+        </header>
+
+        <div className="relative isolate rounded-[4px] border border-[#00AEEF]/20 bg-[#0B111E]/95 p-5 backdrop-blur-md sm:p-7 lg:p-10">
           <CornerMarks />
           <DraftingGrid />
           {/* Datum rules: a frame line inset from each edge, like a drawing border */}
@@ -48,9 +81,9 @@ export function SolutionsSection({ onRequestQuote }: { onRequestQuote: (id: Quot
                 <span className="h-1.5 w-1.5 shrink-0 bg-[#00AEEF] shadow-[0_0_10px_rgba(0,174,239,0.6)]" aria-hidden="true" />
                 {s.eyebrow}
               </p>
-              <h2 id="solution01-title" className="font-hook mt-5 text-[clamp(1.75rem,3.4vw,2.75rem)] font-bold leading-[1.08] tracking-[-0.01em] text-[#F8FAFC]">
+              <h3 id="solution01-title" className="font-hook mt-5 text-[clamp(1.6rem,3vw,2.4rem)] font-bold leading-[1.08] tracking-[-0.01em] text-[#F8FAFC]">
                 {s.title}
-              </h2>
+              </h3>
               <p className="mt-5 max-w-[56ch] text-[15px] leading-relaxed text-[#9FB0C3] lg:text-base">{s.body}</p>
 
               <ul className="mt-7 flex w-full flex-wrap items-center gap-y-2 border-y border-white/[0.08] py-3.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[#C9D4E1]">
