@@ -208,7 +208,9 @@ export function Hero({ intro, onHandoff, onLanded, onReplay, onInspect }: {
         style={{ transitionDuration: `${FRAME_MS}ms`, transitionTimingFunction: 'cubic-bezier(0.22,1,0.36,1)' }}
       >
         {/* Intro geometry only: it fades out in the hand-off, leaving the refinery backdrop. */}
-        <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-20" style={{ opacity: ambient }}>
+        {/* While the intro plays the field shares the stage's fixed dvh box, so its spokes meet
+            the mark even when the hero frame is taller than a phone screen. */}
+        <motion.div aria-hidden="true" className={`pointer-events-none -z-20 ${intro === 'done' ? 'absolute inset-0' : 'fixed inset-0 h-dvh min-h-[100dvh] w-full'}`} style={{ opacity: ambient }}>
           <StageCanvas clock={clock} />
         </motion.div>
         <div className="relative flex flex-1 flex-col">

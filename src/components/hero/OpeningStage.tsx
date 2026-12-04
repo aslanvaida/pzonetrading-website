@@ -7,16 +7,24 @@ import { handoffK, lerp, stageLogoSize, viewport } from './sequence';
 export type StageMode = 'playing' | 'handoff';
 
 interface Slot {
-  cx: number;
-  cy: number;
+  /** Offset from the stage's own centre to the navbar slot's centre. */
+  dx: number;
+  dy: number;
   size: number;
 }
 
-function measureSlot(): Slot | null {
+/**
+ * Measures the live navbar slot against the stage's live centre. Both come from
+ * getBoundingClientRect, so mobile toolbars (dvh vs. svh) and the header's own
+ * padding are accounted for rather than assumed from the viewport size.
+ */
+function measureSlot(stage: HTMLElement | null): Slot | null {
   const el = document.querySelector<HTMLElement>('[data-pz-logo-slot]');
-  if (!el) return null;
+  if (!el || !stage) return null;
   const r = el.getBoundingClientRect();
-  return r.width > 0 ? { cx: r.left + r.width / 2, cy: r.top + r.height / 2, size: r.width } : null;
+  const o = stage.getBoundingClientRect();
+  if (r.width <= 0 || o.width <= 0) return null;
+  return { dx: r.left + r.width / 2 - (o.left + o.width / 2), dy: r.top + r.height / 2 - (o.top + o.height / 2), size: r.width };
 }
 
 /**
@@ -29,8 +37,8 @@ export function OpeningStage({ clock, mode, onSkip }: { clock: MotionValue<numbe
   const { t } = useLang();
   const [vp, setVp] = useState(viewport);
   const size0 = stageLogoSize(vp.w, vp.h);
-  const live = useRef({ vp, size0, slot: null as Slot | null });
-  live.current.vp = vp;
+  const stageRef = useRef<HTMLDivElement>(null);
+  const live = useRef({ size0, slot: null as Slot | null });
   live.current.size0 = size0;
 
   useEffect(() => {
@@ -41,7 +49,7 @@ export function OpeningStage({ clock, mode, onSkip }: { clock: MotionValue<numbe
 
   // The slot is laid out (visibility only) before the hand-off; measure as it begins.
   useEffect(() => {
-    if (mode === 'handoff') live.current.slot = measureSlot();
+    if (mode === 'handoff') live.current.slot = measureSlot(stageRef.current);
   }, [mode]);
 
   const size = useTransform(clock, (v) => {
@@ -49,16 +57,18 @@ export function OpeningStage({ clock, mode, onSkip }: { clock: MotionValue<numbe
     return slot ? lerp(s0, slot.size, handoffK(v)) : s0;
   });
   const x = useTransform(clock, (v) => {
-    const { slot, vp: p } = live.current;
-    return slot ? lerp(0, slot.cx - p.w / 2, handoffK(v)) : 0;
+    const { slot } = live.current;
+    return slot ? lerp(0, slot.dx, handoffK(v)) : 0;
   });
   const y = useTransform(clock, (v) => {
-    const { slot, vp: p } = live.current;
-    return slot ? lerp(0, slot.cy - p.h / 2, handoffK(v)) : 0;
+    const { slot } = live.current;
+    return slot ? lerp(0, slot.dy, handoffK(v)) : 0;
   });
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-[90] flex items-center justify-center">
+    // Dynamic viewport height: on phones the mark sits on the centre of what is
+    // actually visible, not of a box that runs under the browser's toolbars.
+    <div ref={stageRef} className="pointer-events-none fixed inset-0 z-[90] flex h-dvh min-h-[100dvh] w-full flex-col items-center justify-center px-6">
       <motion.div aria-hidden="true" data-pz-stage-logo="" className="shrink-0" style={{ width: size, height: size, x, y }}>
         <PowerZoneLogoIntro clock={clock} hairline={200 / size0} className="block h-full w-full" />
       </motion.div>
