@@ -2,6 +2,8 @@ import { asset } from './asset';
 
 export type Lang = 'en' | 'ar';
 export type PillarId = 'motors' | 'vfd' | 'lv' | 'mpt' | 'cm';
+/** What the RFQ form can be pre-set to: a product line or an engineering solution. */
+export type QuoteCategory = PillarId | 'replacement';
 
 export interface Pillar {
   id: PillarId;
@@ -103,6 +105,27 @@ export interface Content {
     /** OEM badge strip on DIV-01. */
     distributor: string;
     divisions: ProductDivision[];
+  };
+  /** #solutions: Solution 01, cross-brand motor replacement. */
+  solution01: {
+    eyebrow: string;
+    title: string;
+    body: string;
+    /** Manufacturer names stay in Latin script; the closing phrase is translated. */
+    brands: string[];
+    brandsMore: string;
+    cta: string;
+    /** RFQ form option, also used as the category title in the request. */
+    rfqLabel: string;
+    caption: string;
+    /** HUD titles, e.g. "01 // EXISTING MOTOR". */
+    stages: [string, string, string, string, string, string];
+    /** Short labels on the timeline strip. */
+    stagesShort: [string, string, string, string, string, string];
+    hotspots: { housing: string; feet: string; shaft: string; coupling: string; terminal: string };
+    play: string;
+    pause: string;
+    stageNav: string;
   };
   lifecycle: {
     label: string;
@@ -364,6 +387,22 @@ const en: Content = {
       },
     ],
   },
+  solution01: {
+    eyebrow: 'SOLUTION 01 // ENGINEERING & RETROFIT',
+    title: 'CROSS-BRAND MOTOR REPLACEMENT',
+    body: 'Replacing obsolete, damaged or discontinued motors with suitable alternatives across leading manufacturers. PZT supports motor identification, technical matching and replacement solutions to help maintain equipment compatibility and operational reliability.',
+    brands: ['ABB', 'BALDOR', 'INNOMOTICS', 'SIEMENS', 'GE', 'WEG'],
+    brandsMore: 'AND OTHER MAJOR MANUFACTURERS',
+    cta: 'Request for Quotation',
+    rfqLabel: 'Solution 01 — Cross-Brand Motor Replacement',
+    caption: 'An existing motor is uncoupled and lifted off its base, and an ABB replacement motor is lowered onto the same mounting pads and coupled to the driven equipment.',
+    stages: ['01 // EXISTING MOTOR', '02 // REMOVAL', '03 // ALIGNMENT', '04 // ABB REPLACEMENT', '05 // INSTALLATION', '06 // OPERATIONAL'],
+    stagesShort: ['Existing', 'Removal', 'Alignment', 'ABB match', 'Install', 'Operational'],
+    hotspots: { housing: 'Motor Housing', feet: 'Mounting Feet', shaft: 'Drive Shaft', coupling: 'Shaft Coupling', terminal: 'Terminal Box' },
+    play: 'Play sequence',
+    pause: 'Pause sequence',
+    stageNav: 'Replacement sequence stages',
+  },
   lifecycle: {
     label: 'Concept to Commissioning',
     title: 'One accountable path from load study to lifecycle support.',
@@ -605,6 +644,22 @@ const ar: Content = {
       },
     ],
   },
+  solution01: {
+    eyebrow: 'الحل 01 // الهندسة والتحديث',
+    title: 'استبدال المحركات عبر مختلف العلامات التجارية',
+    body: 'استبدال المحركات المتقادمة أو التالفة أو المتوقفة عن الإنتاج ببدائل مناسبة من كبار المصنّعين. تدعم PZT تحديد المحرك والمطابقة الفنية وحلول الاستبدال، للمحافظة على توافق المعدات وموثوقية التشغيل.',
+    brands: ['ABB', 'BALDOR', 'INNOMOTICS', 'SIEMENS', 'GE', 'WEG'],
+    brandsMore: 'وغيرها من كبار المصنّعين',
+    cta: 'طلب عرض سعر',
+    rfqLabel: 'الحل 01 — استبدال المحركات عبر مختلف العلامات التجارية',
+    caption: 'يُفصل المحرك الحالي ويُرفع عن قاعدته، ثم يُنزل محرك ABB البديل على وسائد التثبيت نفسها ويُوصل بالمعدة المُدارة.',
+    stages: ['01 // المحرك الحالي', '02 // الإزالة', '03 // المحاذاة', '04 // بديل ABB', '05 // التركيب', '06 // التشغيل'],
+    stagesShort: ['الحالي', 'الإزالة', 'المحاذاة', 'مطابقة ABB', 'التركيب', 'التشغيل'],
+    hotspots: { housing: 'هيكل المحرك', feet: 'قواعد التثبيت', shaft: 'عمود الإدارة', coupling: 'وصلة العمود', terminal: 'صندوق التوصيل' },
+    play: 'تشغيل التسلسل',
+    pause: 'إيقاف التسلسل مؤقتًا',
+    stageNav: 'مراحل تسلسل الاستبدال',
+  },
   lifecycle: {
     label: 'من الفكرة إلى التشغيل',
     title: 'مسار واحد مسؤول من دراسة الأحمال إلى دعم دورة الحياة.',
@@ -679,3 +734,9 @@ const ar: Content = {
 };
 
 export const CONTENT: Record<Lang, Content> = { en, ar };
+
+/** Title of an RFQ category, as shown in the form and sent with the request. */
+export function quoteCategoryTitle(t: Content, id: QuoteCategory | ''): string {
+  if (id === 'replacement') return t.solution01.rfqLabel;
+  return t.solutions.pillars.find((p) => p.id === id)?.title ?? '';
+}

@@ -1,10 +1,10 @@
-import { COMPANY, type PillarId } from './content';
+import { COMPANY, type QuoteCategory } from './content';
 
 export interface RFQData {
   name: string;
   company: string;
   email: string;
-  category: PillarId | '';
+  category: QuoteCategory | '';
   requirements: string;
 }
 

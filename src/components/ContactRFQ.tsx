@@ -1,14 +1,14 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, ChevronDown, Crosshair, FileDown, Mail, MapPin, Phone } from 'lucide-react';
-import { COMPANY, type PillarId } from '../lib/content';
+import { COMPANY, quoteCategoryTitle, type QuoteCategory } from '../lib/content';
 import { buildMailto, makeReference, submitRFQ, type RFQData, type RFQResult } from '../lib/rfq';
 import { useLang } from '../lib/i18n';
 import { EASE, VIEWPORT, fadeUp, stagger, tween } from '../lib/motion';
 import { ArrowSlide, CONTAINER, SectionHeader } from './ui';
 
 export interface QuotePreset {
-  id?: PillarId;
+  id?: QuoteCategory;
   /** Equipment line to start the requirements with. */
   note?: string;
   /** Changes on every request so re-selecting the same category re-applies it. */
@@ -126,7 +126,7 @@ function SuccessPanel({ reference, data, result, onReset }: {
 }) {
   const { t } = useLang();
   const f = t.contact.form;
-  const category = t.solutions.pillars.find((p) => p.id === data.category)?.title ?? '';
+  const category = quoteCategoryTitle(t, data.category);
   const mailto = buildMailto(data, reference, category, f);
   const viaMail = result === 'mailto';
 
@@ -237,7 +237,7 @@ export function ContactRFQ({ preset }: { preset: QuotePreset | null }) {
       return;
     }
     setStatus('sending');
-    const categoryTitle = t.solutions.pillars.find((p) => p.id === data.category)?.title ?? '';
+    const categoryTitle = quoteCategoryTitle(t, data.category);
     try {
       setResult(await submitRFQ(data, ref, categoryTitle, f));
       setStatus('sent');
@@ -313,7 +313,7 @@ export function ContactRFQ({ preset }: { preset: QuotePreset | null }) {
                           ref={selectRef}
                           {...ids('category')}
                           value={data.category}
-                          onChange={(e) => set('category', e.target.value as PillarId | '')}
+                          onChange={(e) => set('category', e.target.value as QuoteCategory | '')}
                           className={`${inputBase} ${border('category')} cursor-pointer appearance-none pe-8 ${data.category ? '' : 'text-muted/70'} ${
                             flash ? 'bg-signal/5' : ''
                           }`}
@@ -324,6 +324,7 @@ export function ContactRFQ({ preset }: { preset: QuotePreset | null }) {
                               {String(i + 1).padStart(2, '0')} — {p.title}
                             </option>
                           ))}
+                          <option value="replacement">{t.solution01.rfqLabel}</option>
                         </select>
                         <ChevronDown className="pointer-events-none absolute end-0 top-1/2 mt-1 h-4 w-4 -translate-y-1/2 text-muted" strokeWidth={1.5} aria-hidden="true" />
                       </div>
@@ -367,7 +368,7 @@ export function ContactRFQ({ preset }: { preset: QuotePreset | null }) {
                               {f.errorBody}{' '}
                               <a
                                 className="font-mono text-ink underline underline-offset-4 hover:text-signal-ink"
-                                href={buildMailto(data, reference, t.solutions.pillars.find((p) => p.id === data.category)?.title ?? '', f)}
+                                href={buildMailto(data, reference, quoteCategoryTitle(t, data.category), f)}
                               >
                                 {COMPANY.email}
                               </a>

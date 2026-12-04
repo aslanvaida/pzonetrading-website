@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { LangProvider, useLang } from './lib/i18n';
-import type { PillarId } from './lib/content';
+import type { QuoteCategory } from './lib/content';
 import { describe, type Equipment } from './components/plant/equipmentData';
 import { Navbar } from './components/Navbar';
 import { Hero, type IntroState } from './components/Hero';
@@ -11,6 +11,7 @@ import { BrandMarquee } from './components/BrandMarquee';
 import { ProductsSection } from './components/ProductsSection';
 import { SmoothScroll, useLenis, usePauseScroll, useScrollToId } from './lib/smoothScroll';
 import { LifecycleTimeline } from './components/LifecycleTimeline';
+import { SolutionsSection } from './components/SolutionsSection';
 import { ContactRFQ, type QuotePreset } from './components/ContactRFQ';
 import { Footer } from './components/Footer';
 import { INTRO_STORAGE_KEY } from './components/hero/sequence';
@@ -73,7 +74,7 @@ function Page() {
   }, [locked, lenis]);
 
   const requestQuote = useCallback(
-    (id?: PillarId, note?: string) => {
+    (id?: QuoteCategory, note?: string) => {
       setPreset((p) => ({ id, note, nonce: (p?.nonce ?? 0) + 1 }));
       // Let the drawer start closing before scrolling.
       window.setTimeout(() => scrollToId('contact'), 120);
@@ -109,6 +110,7 @@ function Page() {
         {/* Same order as the navbar: Home, About, Products, Solutions, Brands, Contact */}
         <About />
         <ProductsSection onRequestQuote={requestQuote} />
+        <SolutionsSection onRequestQuote={requestQuote} />
         <LifecycleTimeline />
         <BrandMarquee />
         <ContactRFQ preset={preset} />

@@ -23,7 +23,7 @@ export function LifecycleTimeline() {
   });
 
   return (
-    <section id="solutions" className="scroll-mt-[68px] border-t border-white/10 bg-obsidian/60 py-24 text-[#F7F7F5] md:py-32">
+    <section id="lifecycle" className="scroll-mt-[68px] border-t border-white/10 bg-obsidian/60 py-24 text-[#F7F7F5] md:py-32">
       <div className={CONTAINER}>
         <SectionHeader index="02" label={t.lifecycle.label} title={t.lifecycle.title} tone="dark" />
 
