@@ -10,7 +10,7 @@ import { Defs, PlantContext, type PlantHandlers } from './primitives';
 import { DrivesMotorsPumpsMotion, DrivesMotorsPumpsZone, FEED1 } from './zones/DrivesMotorsPumpsZone';
 import { BUSBAR, ElectricalSubstationMotion, ElectricalSubstationZone, HV } from './zones/ElectricalSubstationZone';
 import { PersonnelLayer, RoadLayer, VehicleLayer, WalkwayCrew } from './zones/PipingAndPersonnelLayer';
-import { FLARE, ProcessPlantMotion, ProcessPlantZone } from './zones/ProcessPlantZone';
+import { FLARE, PROCESS_TRACKS, ProcessPlantMotion, ProcessPlantZone } from './zones/ProcessPlantZone';
 import { RoboticAutomationMotion, RoboticAutomationZone } from './zones/RoboticAutomationZone';
 import { RotatingCompressorsMotion, RotatingCompressorsZone } from './zones/RotatingCompressorsZone';
 import { BOILER_AT, CHIMNEY, TOWER_AT, UtilitiesGasGenMotion, UtilitiesGasGenZone } from './zones/UtilitiesGasGenZone';
@@ -34,6 +34,23 @@ const SURGE_PATH: V3[] = [...HV, ...BUSBAR, ...run([300, 698], [380, 652], 66, '
 const SURGE_NODES: { at: V2; delay: number }[] = [
   { at: [62, 585], delay: 0 }, { at: [122, 650], delay: 0.25 }, { at: [380, 612], delay: 0.7 }, { at: [372, 718], delay: 1.05 }, { at: [925, 665], delay: 1.7 },
 ];
+/**
+ * Desktop composition. The plant is sized from the hero frame, anchored to its bottom
+ * and inline-end edge: wide enough to fill the space beside the headline (its far edge
+ * stops LEFT_STOP of the way in), short enough that the flare tip stays TIP_CLEAR px
+ * under the navbar. GUTTER keeps the flare tower whole and holds the elevation ruler.
+ */
+const LEFT_STOP = 0.08;
+const TIP_CLEAR = 40;
+const GUTTER = 56;
+/** Drawing y (viewBox units) of the flare's flame tip and of the frame's floor line. */
+const TIP_Y = FLARE.at[1] - FLARE.top - 18;
+const FLOOR_Y = BOX.y + BOX.h;
+
+/** Elevation datum (+00M at the flare tower's base) and drawing units per metre. */
+const DATUM_Y = FLARE.at[1];
+const PER_M = FLARE.top / 45;
+
 /** Reticles over the four flagship units. */
 const RETICLES: V2[] = [[62, 552], [380, 584], [368, 700], [912, 626]];
 
@@ -84,6 +101,80 @@ function SurgeWave() {
   );
 }
 
+/**
+ * Process and energy pulses: short cyan glints gliding along the pipe rack toward the
+ * columns and flare, and along the substation bus. Stroke-dashoffset on paths with
+ * pathLength 1, staggered so the right side always has one or two in flight.
+ */
+const PULSE_TRACKS: { p: readonly V3[]; dur: number; delay: number }[] = [
+  { p: HV, dur: 3.4, delay: 0 },
+  { p: BUSBAR, dur: 4.2, delay: -1.6 },
+  { p: PROCESS_TRACKS[0], dur: 4.6, delay: -0.8 },
+  { p: PROCESS_TRACKS[0], dur: 4.6, delay: -3.1 },
+  { p: PROCESS_TRACKS[1], dur: 3.2, delay: -2.2 },
+  { p: PROCESS_TRACKS[2], dur: 3.8, delay: -0.4 },
+  { p: PROCESS_TRACKS[3], dur: 2.6, delay: -1.2 },
+];
+function Pulses() {
+  return (
+    <g fill="none" strokeLinecap="round" aria-hidden="true">
+      {PULSE_TRACKS.map(({ p, dur, delay }, i) => {
+        const d = path3(p);
+        const style = { animationDuration: `${dur}s`, animationDelay: `${delay}s` };
+        return (
+          <g key={i}>
+            <path d={d} pathLength={1} className="pz-pulse" style={style} stroke="#00AEEF" strokeOpacity={0.28} strokeWidth={6} />
+            <path d={d} pathLength={1} className="pz-pulse" style={style} stroke="#BAE6FD" strokeWidth={1.6} />
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+/**
+ * Elevation ruler in the inline-end gutter, on the flare tower's own heights: a 0.5px
+ * hairline with 5 m ticks, labels every 15 m, and one cyan datum tick at +00M.
+ * Outside the mirrored drawing, so its numerals never flip; it changes sides in Arabic.
+ */
+function ElevationRuler({ scale, rtl }: { scale: number; rtl: boolean }) {
+  const u = 1 / scale; // drawing units per CSS px
+  const x = rtl ? BOX.x - (GUTTER - 22) * u : BOX.x + BOX.w + (GUTTER - 22) * u;
+  const side = rtl ? 1 : -1; // ticks and labels point into the plant
+  const marks = Array.from({ length: 10 }, (_, i) => i * 5);
+  const font = 8.5 * u;
+  return (
+    <svg viewBox={VIEW} preserveAspectRatio="xMidYMax meet" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden="true" shapeRendering="geometricPrecision">
+      <line x1={x} x2={x} y1={DATUM_Y - 47 * PER_M} y2={DATUM_Y + 2 * PER_M} stroke="#334155" strokeWidth={0.5} vectorEffect="non-scaling-stroke" />
+      {marks.map((m) => {
+        const y = DATUM_Y - m * PER_M;
+        const major = m % 15 === 0;
+        const len = (major ? 9 : 4.5) * u;
+        return (
+          <g key={m}>
+            <line x1={x} x2={x + side * len} y1={y} y2={y} stroke={m === 0 ? '#00AEEF' : '#334155'} strokeWidth={m === 0 ? 0.8 : 0.5} vectorEffect="non-scaling-stroke" />
+            {major && (
+              <text
+                x={x + side * (len + 4 * u)}
+                y={y}
+                dy="0.34em"
+                textAnchor={rtl ? 'start' : 'end'}
+                direction="ltr" // numerals read +15M in Arabic too; also fixes what start/end mean
+                fontSize={font}
+                letterSpacing={font * 0.12}
+                fill={m === 0 ? '#38BDF8' : '#475569'}
+                className="font-mono tabular-nums"
+              >
+                {`+${String(m).padStart(2, '0')}M`}
+              </text>
+            )}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
 /** Fades in once the intro hands off, `on` seconds later. */
 const Stage = ({ on, children }: { on: number; children: ReactNode }) => (
   <g className="pz-supplied" style={{ '--pz-on': `${on}s` } as CSSProperties}>{children}</g>
@@ -111,6 +202,7 @@ const MotionLayer = memo(function MotionLayer({ running, surges }: { running: bo
   return (
     <>
       <Stage on={3.4}><Reticles /></Stage>
+      <Stage on={3.8}><Pulses /></Stage>
       {surges > 0 && <SurgeWave key={surges} />}
       <g className="pz-infra"><ProcessPlantMotion /></g>
       <Stage on={3}><UtilitiesGasGenMotion /></Stage>
@@ -134,7 +226,8 @@ export function HeroPlantSchematic({ live, still, touring, surge, onSelect, onFi
   onSelect: (e: Equipment) => void;
   onFirstInspect: () => void;
 }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const [scale, setScale] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   const popup = useRef<HTMLDivElement>(null);
   const clone = useRef<SVGUseElement>(null);
@@ -167,43 +260,45 @@ export function HeroPlantSchematic({ live, still, touring, surge, onSelect, onFi
       document.removeEventListener('visibilitychange', onVisibility);
     };
   }, []);
-  // Keeps the drawing clear of the hero copy at any size: finds the smallest top inset at
-  // which no unit overlaps the copy (the plant scales down as it moves, so this is a search,
-  // not a formula). Phones stack the plant below the copy instead, so they skip this.
+  // Desktop composition: the plant is sized and anchored from the hero frame (see
+  // LEFT_STOP / TIP_CLEAR / GUTTER) rather than pushed down until it clears the copy;
+  // a gradient behind the copy keeps the text readable over it. Phones keep the
+  // stacked layout (the plant fills the bottom of the hero, below the copy).
   useEffect(() => {
     const el = root.current;
-    const copy = el?.parentElement?.querySelector<HTMLElement>('h1')?.parentElement;
-    if (!el || !copy) return;
-    const GAP = 12; // also covers the ±6px parallax travel
-    const collides = () => {
-      const boxes = [...copy.children].map((c) => c.getBoundingClientRect()).filter((b) => b.width);
-      return [...el.querySelectorAll('[data-eq]:not([data-moving])')].some((u) => {
-        const r = u.getBoundingClientRect();
-        return boxes.some((b) => r.left < b.right + GAP && r.right > b.left - GAP && r.top < b.bottom + GAP && r.bottom > b.top - GAP);
-      });
-    };
+    const frame = el?.parentElement;
+    if (!el || !frame) return;
     const fit = () => {
-      el.style.top = '';
-      if (window.innerWidth < 768 || !collides()) return;
-      let lo = 0;
-      let hi = el.parentElement!.clientHeight * 0.6;
-      for (let i = 0; i < 9; i++) {
-        const mid = (lo + hi) / 2;
-        el.style.top = `${mid}px`;
-        if (collides()) lo = mid;
-        else hi = mid;
+      const st = el.style;
+      if (window.innerWidth < 768) {
+        st.cssText = '';
+        setScale(0);
+        return;
       }
-      el.style.top = `${Math.ceil(hi)}px`;
+      const W = frame.clientWidth;
+      const H = frame.clientHeight;
+      const nav = document.querySelector('header nav')?.getBoundingClientRect();
+      const navBottom = nav ? nav.bottom - frame.getBoundingClientRect().top : 72;
+      const byWidth = (W - GUTTER - W * LEFT_STOP) / BOX.w;
+      const byHeight = (H - navBottom - TIP_CLEAR) / (FLOOR_Y - TIP_Y);
+      const k = Math.max(0.2, Math.min(byWidth, byHeight));
+      const w = BOX.w * k;
+      const h = BOX.h * k;
+      st.inset = 'auto';
+      st.bottom = '0px';
+      st.insetInlineEnd = `${GUTTER}px`;
+      st.width = `${Math.round(w)}px`;
+      st.height = `${Math.round(h)}px`;
+      setScale(k);
     };
     let raf = 0;
     const schedule = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(fit);
     };
+    fit();
     const ro = new ResizeObserver(schedule);
-    ro.observe(copy);
-    ro.observe(el.parentElement!);
-    document.fonts?.ready.then(schedule);
+    ro.observe(frame);
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
@@ -334,7 +429,7 @@ export function HeroPlantSchematic({ live, still, touring, surge, onSelect, onFi
     <PlantContext.Provider value={handlers}>
       <div
         ref={root}
-        className="pz-plant pointer-events-none absolute inset-0 z-10 lg:max-xl:left-[10%]"
+        className="pz-plant pointer-events-none absolute inset-0 z-10"
         data-live={live || undefined}
         data-still={still || undefined}
         data-paused={!inView || hidden || undefined}
@@ -352,6 +447,11 @@ export function HeroPlantSchematic({ live, still, touring, surge, onSelect, onFi
           </div>
           <svg {...frame} className={`${svg} will-change-transform`} aria-hidden="true"><MotionLayer running={running} surges={surges} /></svg>
         </motion.div>
+        {scale > 0 && (
+          <div className="pz-supplied absolute inset-0" style={{ '--pz-on': '3.6s' } as CSSProperties}>
+            <ElevationRuler scale={scale} rtl={lang === 'ar'} />
+          </div>
+        )}
       </div>
       <EquipmentHoverPopup ref={popup} id={active} />
     </PlantContext.Provider>

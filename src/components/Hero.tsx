@@ -236,6 +236,17 @@ export function Hero({ intro, onHandoff, onLanded, onReplay, onInspect }: {
         </motion.div>
         <div className="relative flex flex-1 flex-col">
         <HeroPlantSchematic live={revealed} still={still} touring={intro === 'done'} surge={surge} onSelect={onInspect} onFirstInspect={() => setInspected(true)} />
+        {/* Obsidian falloff between the plant and the copy: solid behind the text column,
+            clear by 60% so the plant keeps its full scale. It fades out below the copy so
+            the low switchgear bays still read across the bottom. Desktop only: phones stack. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[11] max-md:hidden ltr:bg-[linear-gradient(90deg,#070A10_0%,#070A10_34%,rgba(7,10,16,0.78)_46%,rgba(7,10,16,0)_60%)] rtl:bg-[linear-gradient(270deg,#070A10_0%,#070A10_34%,rgba(7,10,16,0.78)_46%,rgba(7,10,16,0)_60%)]"
+          style={{
+            maskImage: 'linear-gradient(to bottom, #000 0%, #000 62%, transparent 84%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 62%, transparent 84%)',
+          }}
+        />
         {/* Blueprint marker on the eyebrow's baseline */}
         <div aria-hidden="true" className={`${HERO_CONTAINER} ${HERO_TOP} pointer-events-none absolute inset-x-0 top-0 z-20 max-xl:hidden`}>
           {/* The offset lives outside the LTR label so it follows the page direction */}
@@ -269,19 +280,19 @@ export function Hero({ intro, onHandoff, onLanded, onReplay, onInspect }: {
             start={intro === 'done'}
             instant={instant}
             onStart={() => setTyping(true)}
-            className="mt-5 ltr:-ml-[0.05em] rtl:*:leading-[1.4]"
+            className="mt-4 ltr:-ml-[0.05em] rtl:*:leading-[1.4]"
           />
 
           <motion.p
             {...reveal(2, follow)}
-            className="mt-4 max-w-[460px] ltr:-ml-[0.08em] text-sm font-light leading-[1.65] text-[#94A8BF] [text-wrap:pretty] sm:text-base lg:max-w-[540px] lg:text-[16.5px]"
+            className="mt-3.5 max-w-[460px] ltr:-ml-[0.08em] text-sm font-light leading-[1.65] text-[#94A8BF] [text-wrap:pretty] sm:text-base lg:max-w-[540px] lg:text-[16.5px]"
           >
             {t.hero.support.map((part, i) => (
               <span key={i} className={part.strong ? 'font-normal text-[#DCE6F2]' : undefined}>{part.text}</span>
             ))}
           </motion.p>
 
-          <motion.div {...reveal(3, follow)} className="mt-8 flex flex-wrap items-center gap-3">
+          <motion.div {...reveal(3, follow)} className="mt-7 flex flex-wrap items-center gap-3">
             <Magnetic>
               <a
                 href="#brands"
@@ -303,7 +314,7 @@ export function Hero({ intro, onHandoff, onLanded, onReplay, onInspect }: {
             </a>
           </motion.div>
 
-          <motion.p {...reveal(4, follow)} className="mt-7 w-[460px]! max-w-full border-t border-white/10 pt-4 font-mono text-[11px] uppercase tracking-[0.14em] text-[#8FA3B8]">
+          <motion.p {...reveal(4, follow)} className="mt-6 w-[460px]! max-w-full border-t border-white/10 pt-3.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#8FA3B8]">
             {t.hero.proof}
           </motion.p>
         </div>

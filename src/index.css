@@ -153,6 +153,10 @@ html[dir="rtl"] .font-hook { font-family: "IBM Plex Sans Arabic", "Bai Jamjuree"
 @keyframes pz-reticle { from { transform: scale(0.5); opacity: 0.8; } to { transform: scale(1.6); opacity: 0; } }
 .pz-plant [data-moving][data-hot] { filter: brightness(1.35) drop-shadow(0 0 5px rgba(0, 174, 239, 0.75)); }
 .pz-surge-wave { stroke-dasharray: 0.08 1.2; stroke-dashoffset: 0.08; opacity: 0; animation: pz-surge-wave 2.2s linear forwards; }
+/* Hero plant: process / energy glints along the rack and bus (pathLength 1). */
+.pz-pulse { opacity: 0; stroke-dasharray: 0.045 0.955; stroke-dashoffset: 1; transition: opacity 0.8s linear; }
+.pz-plant[data-live] .pz-pulse { opacity: 1; animation: pz-pulse 4s linear infinite; }
+@keyframes pz-pulse { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes pz-surge-wave { 0% { opacity: 1; stroke-dashoffset: 0.08; } 92% { opacity: 1; } 100% { opacity: 0; stroke-dashoffset: -1; } }
 .pz-surge-node { transform-box: fill-box; transform-origin: center; opacity: 0; animation: pz-surge-node 0.9s ease-out forwards; }
 @keyframes pz-surge-node { from { transform: scale(0.3); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
@@ -179,7 +183,7 @@ html[dir="rtl"] .font-hook { font-family: "IBM Plex Sans Arabic", "Bai Jamjuree"
   .pz-marquee-track, [data-slot="refinery"] * { animation: none; }
   .pz-plant * { animation: none !important; transition-delay: 0s !important; }
   .pz-bp * { animation: none !important; }
-  .pz-surge, .pz-heat, .pz-surge-wave, .pz-surge-node, .pz-ripple { display: none; }
+  .pz-surge, .pz-heat, .pz-surge-wave, .pz-surge-node, .pz-ripple, .pz-pulse { display: none; }
   .pz-caret { animation: none !important; }
   *, *::before, *::after { transition-duration: 0.01ms !important; }
 }
