@@ -73,6 +73,8 @@ function ContactDetails() {
                 <span key={l} className="block">{l}</span>
               ))}
             </address>
+            <p className={`${label} mt-4`}>{t.about.nationalAddress}</p>
+            <p dir="ltr" className="mt-1.5 font-mono text-[15px] rtl:text-end">{COMPANY.nationalAddress}</p>
           </div>
         </div>
         <div className={row}>

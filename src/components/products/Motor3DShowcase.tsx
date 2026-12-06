@@ -11,7 +11,7 @@ import { asset } from '../../lib/asset';
 
 // ── Procedural motor ───────────────────────────────────────────────────────
 
-function buildMotor({ renderer, invalidate }: StageContext): StageScene {
+function buildMotor({ renderer, invalidate, grain }: StageContext): StageScene {
   const motor = new THREE.Group();
 
   const iron = new THREE.MeshStandardMaterial({ color: '#2B323C', roughness: 0.42, metalness: 0.82 });
@@ -20,6 +20,9 @@ function buildMotor({ renderer, invalidate }: StageContext): StageScene {
   const bolt = new THREE.MeshStandardMaterial({ color: '#8C96A3', roughness: 0.3, metalness: 0.9 });
   const base = new THREE.MeshStandardMaterial({ color: '#161B23', roughness: 0.5, metalness: 0.75 });
   const slot = new THREE.MeshStandardMaterial({ color: '#06080C', roughness: 0.9, metalness: 0.2 });
+  // Sand-cast frame and base, machined shaft and fasteners
+  grain('cast', [iron, ironDark, base], { repeat: 3, bump: 0.5 });
+  grain('brushed', [steel, bolt], { repeat: 2, bump: 0.25 });
 
   const add = (geo: THREE.BufferGeometry, mat: THREE.Material, p: [number, number, number], r?: [number, number, number]) => {
     const m = new THREE.Mesh(geo, mat);
@@ -37,18 +40,18 @@ function buildMotor({ renderer, invalidate }: StageContext): StageScene {
   const L = 2.1; // stator length
 
   // Baseplate and slotted cast feet
-  add(new RoundedBoxGeometry(4.4, 0.14, 2.0, 2, 0.03), base, [-0.1, 0.07, 0]);
+  add(new RoundedBoxGeometry(4.4, 0.14, 2.0, 4, 0.03), base, [-0.1, 0.07, 0]);
   for (const x of [-0.72, 0.72]) {
     for (const z of [-0.6, 0.6]) {
-      add(new RoundedBoxGeometry(0.46, 0.4, 0.34, 2, 0.04), iron, [x, 0.34, z * 0.92]);
-      add(new RoundedBoxGeometry(0.62, 0.07, 0.5, 2, 0.02), iron, [x, 0.175, z]);
+      add(new RoundedBoxGeometry(0.46, 0.4, 0.34, 4, 0.04), iron, [x, 0.34, z * 0.92]);
+      add(new RoundedBoxGeometry(0.62, 0.07, 0.5, 4, 0.02), iron, [x, 0.175, z]);
       add(new THREE.BoxGeometry(0.3, 0.075, 0.08), slot, [x, 0.18, z + Math.sign(z) * 0.13]);
       add(new THREE.CylinderGeometry(0.05, 0.05, 0.05, 6), bolt, [x, 0.235, z + Math.sign(z) * 0.13]);
     }
   }
 
   // Stator barrel with longitudinal cooling fins all round, clear of the feet
-  add(new THREE.CylinderGeometry(R, R, L, 64), iron, [0, CY, 0], alongX);
+  add(new THREE.CylinderGeometry(R, R, L, 96), iron, [0, CY, 0], alongX);
   const fins: number[] = [];
   for (let i = 0; i < 44; i++) {
     const a = (i / 44) * Math.PI * 2;
@@ -68,9 +71,9 @@ function buildMotor({ renderer, invalidate }: StageContext): StageScene {
 
   // End shields (bolted bells) at both ends
   const bell = (x: number, dir: 1 | -1) => {
-    add(new THREE.CylinderGeometry(R + 0.12, R + 0.12, 0.1, 64), iron, [x, CY, 0], alongX);
-    add(new THREE.CylinderGeometry(R * 0.58, R + 0.06, 0.26, 64), iron, [x + dir * 0.18, CY, 0], [0, 0, -dir * Math.PI / 2]);
-    add(new THREE.CylinderGeometry(0.26, 0.3, 0.12, 40), ironDark, [x + dir * 0.36, CY, 0], [0, 0, -dir * Math.PI / 2]);
+    add(new THREE.CylinderGeometry(R + 0.12, R + 0.12, 0.1, 96), iron, [x, CY, 0], alongX);
+    add(new THREE.CylinderGeometry(R * 0.58, R + 0.06, 0.26, 96), iron, [x + dir * 0.18, CY, 0], [0, 0, -dir * Math.PI / 2]);
+    add(new THREE.CylinderGeometry(0.26, 0.3, 0.12, 96), ironDark, [x + dir * 0.36, CY, 0], [0, 0, -dir * Math.PI / 2]);
     const n = 8;
     const ring = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.035, 0.035, 0.06, 6), bolt, n);
     for (let i = 0; i < n; i++) {
@@ -89,22 +92,22 @@ function buildMotor({ renderer, invalidate }: StageContext): StageScene {
   // Non-drive-end fan cowl with a louvred grille
   const cowlX = -L / 2 - 0.5;
   const cowl = new THREE.MeshStandardMaterial({ color: '#2B323C', roughness: 0.42, metalness: 0.82, side: THREE.DoubleSide });
-  add(new THREE.CylinderGeometry(R + 0.1, R + 0.06, 0.62, 64, 1, true), cowl, [cowlX, CY, 0], alongX);
+  add(new THREE.CylinderGeometry(R + 0.1, R + 0.06, 0.62, 96, 1, true), cowl, [cowlX, CY, 0], alongX);
   const face = cowlX - 0.31;
-  add(new THREE.CircleGeometry(R + 0.06, 64), slot, [face, CY, 0], [0, -Math.PI / 2, 0]);
+  add(new THREE.CircleGeometry(R + 0.06, 96), slot, [face, CY, 0], [0, -Math.PI / 2, 0]);
   for (const r of [0.22, 0.42, 0.62, 0.82]) {
-    add(new THREE.TorusGeometry(r, 0.028, 8, 64), iron, [face - 0.005, CY, 0], [0, Math.PI / 2, 0]);
+    add(new THREE.TorusGeometry(r, 0.028, 24, 128), iron, [face - 0.005, CY, 0], [0, Math.PI / 2, 0]);
   }
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI;
     add(new THREE.BoxGeometry(0.04, (R + 0.05) * 2, 0.04), iron, [face - 0.01, CY, 0], [a, 0, 0]);
   }
-  add(new THREE.CylinderGeometry(0.12, 0.12, 0.05, 32), ironDark, [face - 0.03, CY, 0], alongX);
+  add(new THREE.CylinderGeometry(0.12, 0.12, 0.05, 96), ironDark, [face - 0.03, CY, 0], alongX);
 
   // Drive shaft with keyway
   const shaftX0 = L / 2 + 0.47;
-  add(new THREE.CylinderGeometry(0.15, 0.15, 0.78, 48), steel, [shaftX0 + 0.39, CY, 0], alongX);
-  add(new THREE.CylinderGeometry(0.15, 0.13, 0.03, 48), steel, [shaftX0 + 0.79, CY, 0], alongX);
+  add(new THREE.CylinderGeometry(0.15, 0.15, 0.78, 96), steel, [shaftX0 + 0.39, CY, 0], alongX);
+  add(new THREE.CylinderGeometry(0.15, 0.13, 0.03, 96), steel, [shaftX0 + 0.79, CY, 0], alongX);
   add(new THREE.BoxGeometry(0.46, 0.035, 0.07), slot, [shaftX0 + 0.5, CY + 0.14, 0]);
 
   // Oversized terminal box: plinth, body, bevelled cover, corner bolts, cable gland
@@ -119,20 +122,20 @@ function buildMotor({ renderer, invalidate }: StageContext): StageScene {
     m.castShadow = m.receiveShadow = true;
     tb.add(m);
   };
-  tAdd(new RoundedBoxGeometry(0.5, 0.16, 0.46, 2, 0.03), iron, [0, 0.08, 0]);
-  tAdd(new RoundedBoxGeometry(0.7, 0.38, 0.62, 3, 0.05), iron, [0, 0.33, 0]);
-  tAdd(new RoundedBoxGeometry(0.76, 0.08, 0.68, 3, 0.035), iron, [0, 0.55, 0]);
-  tAdd(new RoundedBoxGeometry(0.6, 0.03, 0.52, 2, 0.012), ironDark, [0, 0.6, 0]);
+  tAdd(new RoundedBoxGeometry(0.5, 0.16, 0.46, 4, 0.03), iron, [0, 0.08, 0]);
+  tAdd(new RoundedBoxGeometry(0.7, 0.38, 0.62, 4, 0.05), iron, [0, 0.33, 0]);
+  tAdd(new RoundedBoxGeometry(0.76, 0.08, 0.68, 4, 0.035), iron, [0, 0.55, 0]);
+  tAdd(new RoundedBoxGeometry(0.6, 0.03, 0.52, 4, 0.012), ironDark, [0, 0.6, 0]);
   for (const x of [-0.31, 0.31]) for (const z of [-0.27, 0.27]) tAdd(new THREE.CylinderGeometry(0.03, 0.03, 0.04, 6), bolt, [x, 0.6, z]);
-  tAdd(new THREE.CylinderGeometry(0.085, 0.085, 0.2, 24), bolt, [0, 0.3, 0.39], [Math.PI / 2, 0, 0]);
+  tAdd(new THREE.CylinderGeometry(0.085, 0.085, 0.2, 96), bolt, [0, 0.3, 0.39], [Math.PI / 2, 0, 0]);
   tAdd(new THREE.CylinderGeometry(0.11, 0.11, 0.07, 6), steel, [0, 0.3, 0.43], [Math.PI / 2, 0, 0]);
-  tAdd(new THREE.CylinderGeometry(0.07, 0.07, 0.12, 20), ironDark, [0, 0.3, 0.52], [Math.PI / 2, 0, 0]);
+  tAdd(new THREE.CylinderGeometry(0.07, 0.07, 0.12, 96), ironDark, [0, 0.3, 0.52], [Math.PI / 2, 0, 0]);
 
   // Forged lifting eyebolt
   const eyeX = -0.62;
-  add(new THREE.CylinderGeometry(0.07, 0.09, 0.12, 20), iron, [eyeX, CY + R + 0.17, 0]);
-  add(new THREE.CylinderGeometry(0.035, 0.035, 0.14, 12), steel, [eyeX, CY + R + 0.28, 0]);
-  add(new THREE.TorusGeometry(0.12, 0.034, 14, 40), steel, [eyeX, CY + R + 0.47, 0]);
+  add(new THREE.CylinderGeometry(0.07, 0.09, 0.12, 96), iron, [eyeX, CY + R + 0.17, 0]);
+  add(new THREE.CylinderGeometry(0.035, 0.035, 0.14, 96), steel, [eyeX, CY + R + 0.28, 0]);
+  add(new THREE.TorusGeometry(0.12, 0.034, 24, 128), steel, [eyeX, CY + R + 0.47, 0]);
 
   // Stamped OEM nameplate on the upper side of the frame, just below the terminal box
   const plate = buildNameplate(renderer, invalidate, R + 0.165, CY);
@@ -246,7 +249,7 @@ function buildNameplate(renderer: THREE.WebGLRenderer, invalidate: () => void, r
   for (const sx of [-1, 1]) {
     for (const sy of [-1, 1]) {
       const a = a0 + (sy * (A / 2 - 0.035)) / r;
-      const m = new THREE.Mesh(new THREE.SphereGeometry(0.016, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), rivet);
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.016, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), rivet);
       m.position.set(cx + sx * (L / 2 - 0.035), cy + (r + 0.002) * Math.sin(a), (r + 0.002) * Math.cos(a));
       m.rotation.x = Math.PI / 2 - a; // dome faces outward along the barrel normal
       group.add(m);

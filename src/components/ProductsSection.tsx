@@ -1,10 +1,12 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import type { PillarId, ProductDivision } from '../lib/content';
 import { useLang } from '../lib/i18n';
 import { ArrowSlide, CONTAINER } from './ui';
 import { CornerMarks, StackingCard, StackingDeck } from './ui/css-image-stacking';
 import { OemNameplate } from './products/OemNameplate';
 import { asset } from '../lib/asset';
+import { useIntroSettled } from '../lib/introGate';
 // three.js is large: the 3D stages load in their own chunks, after the hero.
 const Motor3DShowcase = lazy(() => import('./products/Motor3DShowcase').then((m) => ({ default: m.Motor3DShowcase })));
 const Vfd3DShowcase = lazy(() => import('./products/Vfd3DShowcase').then((m) => ({ default: m.Vfd3DShowcase })));
@@ -16,6 +18,8 @@ type StageProps = { caption: string; onReveal?: () => void };
 const SHOWCASES: Partial<Record<PillarId, {
   Stage: ComponentType<StageProps>;
   badge: { src: string; alt: string; width: number; height: number; code: string };
+  /** Manufacturer site: the title links straight through to it. */
+  site?: { href: string; label: string };
 }>> = {
   motors: {
     Stage: Motor3DShowcase,
@@ -28,6 +32,7 @@ const SHOWCASES: Partial<Record<PillarId, {
   mpt: {
     Stage: Sleevoil3DShowcase,
     badge: { src: asset('images/dodge-logo-trimmed.png'), alt: 'Dodge — an RBC company', width: 523, height: 206, code: 'DODGE // AN RBC COMPANY' },
+    site: { href: 'https://dodgeindustrial.com/', label: 'dodgeindustrial.com' },
   },
 };
 
@@ -100,9 +105,10 @@ function ShowcaseBody({ d, index, total, titleId, distributor, cta, onRequestQuo
 }) {
   const [still] = useState(reducedMotion);
   const [shown, setShown] = useState(false);
+  const settled = useIntroSettled();
   const showcase = SHOWCASES[d.id];
   if (!showcase) return null;
-  const { Stage, badge } = showcase;
+  const { Stage, badge, site } = showcase;
   return (
     // Desktop: the copy spans both rows and centres on the whole card, so it sits
     // midway between the card's top and bottom edges rather than beside the stage.
@@ -119,12 +125,35 @@ function ShowcaseBody({ d, index, total, titleId, distributor, cta, onRequestQuo
         still={still}
         className="justify-self-end md:col-start-2 md:row-start-1"
       />
-      <div className="flex min-w-0 flex-col items-start justify-center md:col-start-1 md:row-span-2 md:row-start-1 md:self-center">
+      {/* Symmetric padding keeps the copy centred on the card yet always clear of the tag above it,
+          even where the copy is the tallest thing in the card (tablet widths). */}
+      <div className="flex min-w-0 flex-col items-start justify-center md:col-start-1 md:row-span-2 md:row-start-1 md:self-center md:py-12">
         <h3 id={titleId} className="font-hook text-[26px] font-semibold leading-[1.12] tracking-[-0.02em] text-[#F8FAFC] sm:text-[30px] lg:text-[34px]">
-          {d.title}
+          {site ? (
+            <a
+              href={site.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="decoration-[#00AEEF]/0 decoration-1 underline-offset-[6px] transition-[color,text-decoration-color] duration-300 hover:text-[#7DD3FC] hover:underline hover:decoration-[#00AEEF]/70 focus-visible:underline"
+            >
+              {d.title}
+            </a>
+          ) : d.title}
         </h3>
         {d.subtitle && (
           <p className="font-hook mt-2 text-[15px] font-medium tracking-[0.01em] text-[#7DD3FC] sm:text-[17px]">{d.subtitle}</p>
+        )}
+        {site && (
+          <a
+            href={site.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            dir="ltr"
+            className="group/site mt-2.5 inline-flex items-center gap-1 font-mono text-[11px] tracking-[0.12em] text-[#5B8CC2] transition-colors duration-300 hover:text-[#00AEEF]"
+          >
+            <span className="underline-offset-4 group-hover/site:underline">{site.label}</span>
+            <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/site:-translate-y-px group-hover/site:translate-x-px" strokeWidth={1.5} aria-hidden="true" />
+          </a>
         )}
         <p className="mt-3 text-[14.5px] leading-relaxed text-[#9FB0C3] lg:text-[15px]">{d.body}</p>
         <div className="mt-6">
@@ -134,9 +163,11 @@ function ShowcaseBody({ d, index, total, titleId, distributor, cta, onRequestQuo
       <div className="min-w-0 md:col-start-2 md:row-start-2">
         <figure className="relative rounded-[3px] border border-[#1E3A5F] bg-[#070A10]">
           <div className="aspect-[8/5] w-full">
-            <Suspense fallback={null}>
-              <Stage caption={d.title} onReveal={() => setShown(true)} />
-            </Suspense>
+            {settled && (
+              <Suspense fallback={null}>
+                <Stage caption={d.title} onReveal={() => setShown(true)} />
+              </Suspense>
+            )}
           </div>
         </figure>
         {d.note && (

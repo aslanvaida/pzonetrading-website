@@ -14,6 +14,10 @@ import { SolutionsSection } from './components/SolutionsSection';
 import { ContactRFQ, type QuotePreset } from './components/ContactRFQ';
 import { Footer } from './components/Footer';
 import { INTRO_STORAGE_KEY } from './components/hero/sequence';
+import { openIntroGate } from './lib/introGate';
+
+/** Roughly how long the hero headline takes to type and its copy to settle (ms). */
+const HEADLINE_MS = 3200;
 
 /** The opening sequence is skipped for reduced motion, deep links and repeat visits this session. */
 function shouldSkipIntro(): boolean {
@@ -52,6 +56,35 @@ function Page() {
       /* ignore */
     }
   }, []);
+
+  // Heavy below-the-fold work (three.js and its stages) waits until the intro has
+  // landed and the headline has typed itself out, or until the visitor starts to
+  // scroll, then runs in idle time. Skipped intros open the gate at once, so deep
+  // links find their stages ready.
+  const [skippedAtMount] = useState(() => intro === 'done');
+  useEffect(() => {
+    if (intro !== 'done') return;
+    if (skippedAtMount) return openIntroGate();
+    let idle = 0;
+    const go = () => {
+      cleanup();
+      idle = typeof window.requestIdleCallback === 'function'
+        ? window.requestIdleCallback(openIntroGate, { timeout: 1000 })
+        : window.setTimeout(openIntroGate, 50);
+    };
+    const timer = window.setTimeout(go, HEADLINE_MS);
+    const intent = ['wheel', 'touchstart', 'keydown'] as const;
+    intent.forEach((e) => window.addEventListener(e, go, { passive: true, once: true }));
+    function cleanup() {
+      window.clearTimeout(timer);
+      intent.forEach((e) => window.removeEventListener(e, go));
+    }
+    return () => {
+      cleanup();
+      if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idle);
+      window.clearTimeout(idle);
+    };
+  }, [intro, skippedAtMount]);
 
   // Locked until the mark lands so no scrollbar appears mid-glide and shifts the centre.
   const locked = intro !== 'done';

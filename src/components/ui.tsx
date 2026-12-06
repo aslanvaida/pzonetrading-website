@@ -72,12 +72,15 @@ export function Magnetic({ children, strength = 0.22 }: { children: ReactNode; s
   );
 }
 
-export function SectionHeader({ index, label, title, intro, tone = 'light' }: {
+export function SectionHeader({ index, label, title, intro, tone = 'light', titleWidth = 'max-w-[20ch]' }: {
   index: string;
   label: string;
   title: string;
-  intro?: string;
+  /** One paragraph, or several. */
+  intro?: string | string[];
   tone?: 'light' | 'dark';
+  /** Measure of the heading; uppercase titles need a wider one. */
+  titleWidth?: string;
 }) {
   const muted = tone === 'dark' ? 'text-muted-dark' : 'text-muted';
   const rule = tone === 'dark' ? 'border-white/10' : 'border-hairline';
@@ -95,14 +98,14 @@ export function SectionHeader({ index, label, title, intro, tone = 'light' }: {
         <span>{label}</span>
       </motion.p>
       <div className="lg:col-span-9">
-        <motion.h2 variants={fadeUp} className="max-w-[20ch] font-display text-[clamp(2rem,4.6vw,3.75rem)] font-medium leading-[1.02] tracking-[-0.025em] text-balance">
+        <motion.h2 variants={fadeUp} className={`${titleWidth} font-display text-[clamp(2rem,4.6vw,3.75rem)] font-medium leading-[1.02] tracking-[-0.025em] text-balance`}>
           {title}
         </motion.h2>
-        {intro && (
-          <motion.p variants={fadeUp} className={`mt-5 max-w-2xl text-lg leading-relaxed ${muted}`}>
-            {intro}
+        {(Array.isArray(intro) ? intro : intro ? [intro] : []).map((p, i) => (
+          <motion.p key={i} variants={fadeUp} className={`${i ? 'mt-4' : 'mt-5'} max-w-2xl text-lg leading-relaxed ${muted}`}>
+            {p}
           </motion.p>
-        )}
+        ))}
       </div>
     </motion.div>
   );

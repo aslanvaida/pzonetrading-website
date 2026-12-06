@@ -13,7 +13,7 @@ export function About() {
   return (
     <section id="about" className="scroll-mt-[68px] bg-canvas py-20 md:py-28">
       <div className={CONTAINER}>
-        <SectionHeader index="00" label={t.about.label} title={t.about.title} intro={t.about.body} />
+        <SectionHeader index="00" label={t.about.label} title={t.about.title} intro={t.about.body} titleWidth="max-w-[26ch]" />
 
         <motion.div
           variants={stagger(0.08)}

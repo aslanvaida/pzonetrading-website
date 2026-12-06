@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import type { QuoteCategory } from '../lib/content';
 import { useLang } from '../lib/i18n';
 import { asset } from '../lib/asset';
+import { useIntroSettled } from '../lib/introGate';
 import { ArrowSlide, CONTAINER } from './ui';
 import { CornerMarks } from './ui/css-image-stacking';
 
@@ -54,6 +55,7 @@ function IsoGridBackdrop() {
 export function SolutionsSection({ onRequestQuote }: { onRequestQuote: (id: QuoteCategory) => void }) {
   const { t } = useLang();
   const s = t.solution01;
+  const settled = useIntroSettled();
 
   return (
     <section id="solutions" aria-labelledby="solutions-title" className="relative scroll-mt-20 border-t border-[#00AEEF]/20 bg-[#070A10]/70 pb-20 pt-24 text-[#E6EDF5] sm:pt-32 md:pb-28">
@@ -88,11 +90,10 @@ export function SolutionsSection({ onRequestQuote }: { onRequestQuote: (id: Quot
 
               <ul className="mt-7 flex w-full flex-wrap items-center gap-y-2 border-y border-white/[0.08] py-3.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[#C9D4E1]">
                 {s.brands.map((b) => (
-                  <li key={b} className="flex items-center after:mx-3 after:h-3 after:w-px after:bg-[#00AEEF]/35 after:content-['']">
+                  <li key={b} className="flex items-center not-last:after:mx-3.5 not-last:after:h-3 not-last:after:w-px not-last:after:bg-[#00AEEF]/35 not-last:after:content-['']">
                     <span dir="ltr">{b}</span>
                   </li>
                 ))}
-                <li className="text-[#7D8FA5]">{s.brandsMore}</li>
               </ul>
 
               <button
@@ -107,9 +108,11 @@ export function SolutionsSection({ onRequestQuote }: { onRequestQuote: (id: Quot
 
             <figure className="relative min-w-0 rounded-[3px] border border-[#1E3A5F] bg-[#070A10]">
               <div className="aspect-[4/3] w-full sm:aspect-[8/5]">
-                <Suspense fallback={null}>
-                  <MotorReplacement3DShowcase logoUrl={ABB_LOGO} />
-                </Suspense>
+                {settled && (
+                  <Suspense fallback={null}>
+                    <MotorReplacement3DShowcase logoUrl={ABB_LOGO} />
+                  </Suspense>
+                )}
               </div>
             </figure>
           </div>

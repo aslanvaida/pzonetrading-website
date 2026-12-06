@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
 import { ArrowRight, MapPin, RotateCcw, Zap } from 'lucide-react';
 import { useLang } from '../lib/i18n';
@@ -131,6 +131,28 @@ export function Hero({ intro, onHandoff, onLanded, onReplay, onInspect }: {
   const instant = useReducedMotion() === true;
   const still = instant || !playing;
 
+  // The frame's light border arrives by transform only. The hero is laid out at its
+  // final, inset geometry from the first frame; during the intro the border ring is
+  // scaled out past the section's clipped edge, then eases back in at the hand-off.
+  // No padding, height or radius ever animates, so the plant never re-lays out.
+  const ringRef = useRef<HTMLDivElement>(null);
+  const [ringOut, setRingOut] = useState('none');
+  useLayoutEffect(() => {
+    const ring = ringRef.current;
+    const section = ring?.parentElement;
+    if (!ring || !section || !playing) return;
+    const fit = () => {
+      const w = ring.offsetWidth;
+      const h = ring.offsetHeight;
+      if (!w || !h) return;
+      setRingOut(`scale(${((section.offsetWidth + 4) / w).toFixed(4)}, ${((section.offsetHeight + 4) / h).toFixed(4)})`);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(section);
+    return () => ro.disconnect();
+  }, [playing]);
+
   // ── Master clock: the only timeline. Everything below derives from it. ──
   const clock = useMotionValue(playing ? 0 : T.END);
   const ambient = useTransform(clock, [T.HANDOFF, T.END], [1, 0]);
@@ -141,11 +163,21 @@ export function Hero({ intro, onHandoff, onLanded, onReplay, onInspect }: {
     let cancelled = false;
     let raf = 0;
     let handed = false;
-    const t0 = performance.now();
+    // The page's first frame (style, layout and paint of every section) is the
+    // heaviest of the visit. The timeline starts only once it has been presented,
+    // so the opening's first beats are never swallowed by it.
+    let t0 = -1;
+    let warmup = 2;
 
-    const tick = () => {
+    const tick = (now: number) => {
       if (cancelled) return;
-      const v = Math.min(T.END, (performance.now() - t0) / 1000);
+      if (warmup > 0) {
+        warmup -= 1;
+        raf = requestAnimationFrame(tick);
+        return;
+      }
+      if (t0 < 0) t0 = now;
+      const v = Math.min(T.END, (now - t0) / 1000);
       clock.set(v);
       if (!handed && v >= T.HANDOFF) {
         handed = true;
@@ -179,15 +211,13 @@ export function Hero({ intro, onHandoff, onLanded, onReplay, onInspect }: {
 
   const follow = revealed && (typing || still);
 
-  /** Copy emerges from the haze: fade, short rise, and (motion permitting) a de-blur. */
+  /**
+   * Copy emerges from the haze: a fade and a short rise. Opacity and transform only,
+   * so the reveal composites on the GPU while the mark is still gliding.
+   */
   const reveal = (step: number, on = revealed) => {
-    const hidden = { opacity: 0, y: 12, ...(instant ? {} : { filter: 'blur(6px)' }) };
-    const shown = {
-      opacity: 1,
-      y: 0,
-      // Ends on `none`: a leftover filter would stop the glass button sampling the scene behind it.
-      ...(instant ? {} : { filter: 'blur(0px)', transitionEnd: { filter: 'none' } }),
-    };
+    const hidden = { opacity: 0, y: 12 };
+    const shown = { opacity: 1, y: 0 };
     return {
       initial: still && on ? { opacity: 1, y: 0 } : hidden,
       animate: !on ? hidden : still ? { opacity: 1, y: 0 } : shown,
@@ -196,17 +226,8 @@ export function Hero({ intro, onHandoff, onLanded, onReplay, onInspect }: {
   };
 
   return (
-    <section
-      id="home"
-      className={`relative overflow-hidden transition-[padding] ease-in-out ${revealed ? 'p-2.5 md:p-4' : 'p-0'}`}
-      style={{ transitionDuration: `${FRAME_MS}ms`, transitionTimingFunction: 'cubic-bezier(0.22,1,0.36,1)' }}
-    >
-      <div
-        className={`relative isolate flex flex-col overflow-hidden text-white shadow-[0_0_0_24px_var(--color-canvas)] transition-[min-height,border-radius] ${
-          revealed ? 'min-h-[calc(100svh-20px)] rounded-[4px] md:min-h-[calc(100svh-32px)]' : 'min-h-[100svh] rounded-none'
-        }`}
-        style={{ transitionDuration: `${FRAME_MS}ms`, transitionTimingFunction: 'cubic-bezier(0.22,1,0.36,1)' }}
-      >
+    <section id="home" className="relative overflow-hidden p-2.5 md:p-4">
+      <div className="relative isolate flex min-h-[calc(100svh-20px)] flex-col overflow-hidden rounded-[4px] text-white md:min-h-[calc(100svh-32px)]">
         {/* Intro geometry only: it fades out in the hand-off, leaving the refinery backdrop. */}
         {/* While the intro plays the field shares the stage's fixed dvh box, so its spokes meet
             the mark even when the hero frame is taller than a phone screen. */}
@@ -221,7 +242,7 @@ export function Hero({ intro, onHandoff, onLanded, onReplay, onInspect }: {
           <motion.div {...reveal(0)} className="ms-[40%] w-fit">
           <p dir="ltr" className={`flex items-center gap-3 ${EYEBROW_TYPE} tracking-[0.12em] text-signal/60`}>
             <svg viewBox="0 0 16 16" className="h-4 w-4 shrink-0 text-signal/50"><path d="M8 0V16M0 8H16" stroke="currentColor" fill="none" /></svg>
-            SEC-01 // 27.01°N
+            SEC-01 // 27.00°N
           </p>
           <p className={`mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#8FA3B8] transition-opacity duration-700 ${inspected ? 'opacity-0' : 'opacity-80'}`}>
             {t.hero.hint}
@@ -253,7 +274,7 @@ export function Hero({ intro, onHandoff, onLanded, onReplay, onInspect }: {
 
           <motion.p
             {...reveal(2, follow)}
-            className="mt-4 max-w-[460px] ltr:-ml-[0.08em] text-sm font-light leading-[1.65] text-[#94A8BF] [text-wrap:balance] sm:text-base lg:max-w-none lg:text-[16.5px]"
+            className="mt-4 max-w-[460px] ltr:-ml-[0.08em] text-sm font-light leading-[1.65] text-[#94A8BF] [text-wrap:pretty] sm:text-base lg:max-w-[540px] lg:text-[16.5px]"
           >
             {t.hero.support.map((part, i) => (
               <span key={i} className={part.strong ? 'font-normal text-[#DCE6F2]' : undefined}>{part.text}</span>
@@ -290,6 +311,21 @@ export function Hero({ intro, onHandoff, onLanded, onReplay, onInspect }: {
 
         <HeroStrip show={revealed} onReplay={instant ? undefined : onReplay} surge={surge} onSurge={() => setSurge((v) => !v)} />
       </div>
+
+      {/* The frame's border: a ring around the frame's box, outside it, so it never covers content. */}
+      <div
+        ref={ringRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-2.5 rounded-[4px] shadow-[0_0_0_24px_var(--color-canvas)] md:inset-4"
+        style={{
+          transform: revealed ? 'none' : ringOut,
+          opacity: revealed || ringOut === 'none' ? 1 : 0,
+          willChange: playing ? 'transform, opacity' : undefined,
+          transition: revealed && playing && !instant
+            ? `transform ${FRAME_MS}ms cubic-bezier(0.22,1,0.36,1), opacity ${FRAME_MS / 2}ms linear`
+            : undefined,
+        }}
+      />
 
       {intro !== 'done' && (
         <OpeningStage

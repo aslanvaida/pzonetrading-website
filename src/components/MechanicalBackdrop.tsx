@@ -73,7 +73,8 @@ export function MechanicalBackdrop({ show, className }: { show: boolean; classNa
       >
         <div className="absolute inset-0" style={{ clipPath: HEX_CLIP }}>
           {/* Mirrored in Arabic, so the open side stays behind the text */}
-          <motion.div className="absolute inset-0 rtl:-scale-x-100" style={reduce ? undefined : { x, y }}>
+          {/* Its own GPU layer: as the clip grows only the clip mask repaints, never the grid. */}
+          <motion.div className="absolute inset-0 will-change-transform rtl:-scale-x-100" style={reduce ? undefined : { x, y }}>
             <IsoGrid />
           </motion.div>
         </div>

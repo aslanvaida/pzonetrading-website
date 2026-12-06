@@ -20,7 +20,10 @@ const STILL_EXPLODE = 0.55; // reduced motion: partly open so liner and housing 
 // ── Exploded-view cycle ────────────────────────────────────────────────────
 
 const CYCLE = 12; // s
-const smooth = (k: number) => k * k * (3 - 2 * k);
+/** easeInOutSine: the cap lifts off and settles with no jolt at either end. */
+const smooth = (k: number) => 0.5 - 0.5 * Math.cos(Math.PI * k);
+/** Natural frequency of the mode-switch spring (rad/s); critically damped, so it never overshoots. */
+const OMEGA = 6;
 /** 0 = assembled, 1 = fully exploded: hold, open, hold, close. */
 function explodeAt(t: number) {
   const x = ((t % CYCLE) + CYCLE) % CYCLE;
@@ -46,11 +49,11 @@ function mesh(geo: THREE.BufferGeometry, mat: THREE.Material, p: [number, number
 function extrudeAlongShaft(shape: THREE.Shape, depth: number) {
   const geo = new THREE.ExtrudeGeometry(shape, {
     depth,
-    curveSegments: 48,
+    curveSegments: 128,
     bevelEnabled: true,
     bevelThickness: 0.014,
     bevelSize: 0.014,
-    bevelSegments: 2,
+    bevelSegments: 5,
   });
   geo.translate(0, 0, -depth / 2);
   geo.rotateY(Math.PI / 2);
@@ -60,7 +63,7 @@ function extrudeAlongShaft(shape: THREE.Shape, depth: number) {
 function hexBolt(mat: THREE.Material, washer: THREE.Material, p: [number, number, number]) {
   const g = new THREE.Group();
   g.position.set(...p);
-  g.add(mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.012, 24), washer, [0, 0.006, 0]));
+  g.add(mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.012, 96), washer, [0, 0.006, 0]));
   g.add(mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.055, 6), mat, [0, 0.04, 0]));
   return g;
 }
@@ -129,8 +132,8 @@ function buildCap(m: Mats) {
   g.add(mesh(extrudeAlongShaft(s, WIDTH), m.iron));
   for (const z of [-0.665, 0.665]) for (const x of [-0.22, 0.22]) g.add(hexBolt(m.bolt, m.washer, [x, lug + 0.014, z]));
   // Oil-fill cap on the crown
-  g.add(mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.06, 24), m.iron, [0, AXIS_Y + R + 0.02, 0]));
-  g.add(mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.06, 12), m.bolt, [0, AXIS_Y + R + 0.07, 0]));
+  g.add(mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.06, 96), m.iron, [0, AXIS_Y + R + 0.02, 0]));
+  g.add(mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.06, 96), m.bolt, [0, AXIS_Y + R + 0.07, 0]));
   return g;
 }
 
@@ -139,8 +142,8 @@ function addSeals(m: Mats, base: THREE.Group, cap: THREE.Group) {
   for (const side of [-1, 1]) {
     const x = side * (WIDTH / 2 + 0.018);
     for (const [r, t, dx] of [[0.31, 0.03, 0], [0.26, 0.022, 0.014], [0.225, 0.016, 0.026]] as const) {
-      const top = new THREE.TorusGeometry(r, t, 10, 40, Math.PI).rotateY(Math.PI / 2);
-      const bottom = new THREE.TorusGeometry(r, t, 10, 40, Math.PI).rotateX(Math.PI).rotateY(Math.PI / 2);
+      const top = new THREE.TorusGeometry(r, t, 24, 128, Math.PI).rotateY(Math.PI / 2);
+      const bottom = new THREE.TorusGeometry(r, t, 24, 128, Math.PI).rotateX(Math.PI).rotateY(Math.PI / 2);
       cap.add(mesh(top, m.seal, [x + side * dx, AXIS_Y, 0]));
       base.add(mesh(bottom, m.seal, [x + side * dx, AXIS_Y, 0]));
     }
@@ -150,9 +153,9 @@ function addSeals(m: Mats, base: THREE.Group, cap: THREE.Group) {
 /** Oil level sight glass on the long side of the base. */
 function addSightGlass(m: Mats, base: THREE.Group) {
   const z = 0.75 + 0.016;
-  base.add(mesh(new THREE.TorusGeometry(0.072, 0.016, 10, 32), m.bolt, [0, 0.7, z]));
-  base.add(mesh(new THREE.CircleGeometry(0.064, 32), m.glass, [0, 0.7, z + 0.002]));
-  base.add(mesh(new THREE.CircleGeometry(0.064, 32, Math.PI, Math.PI), m.oil, [0, 0.7, z + 0.003]));
+  base.add(mesh(new THREE.TorusGeometry(0.072, 0.016, 24, 128), m.bolt, [0, 0.7, z]));
+  base.add(mesh(new THREE.CircleGeometry(0.064, 96), m.glass, [0, 0.7, z + 0.002]));
+  base.add(mesh(new THREE.CircleGeometry(0.064, 96, Math.PI, Math.PI), m.oil, [0, 0.7, z + 0.003]));
 }
 
 // ── Liner ──────────────────────────────────────────────────────────────────
@@ -173,16 +176,16 @@ function linerHalf(m: Mats, upper: boolean, stamp: THREE.Material | null) {
   const g = new THREE.Group();
   const w = Math.asin(BAND / RS);
   // Machined spherical outer seat (self-aligning), end collars, babbitt bore
-  g.add(mesh(new THREE.SphereGeometry(RS, 56, 14, 0, Math.PI, Math.PI / 2 - w, 2 * w), m.shell));
+  g.add(mesh(new THREE.SphereGeometry(RS, 128, 32, 0, Math.PI, Math.PI / 2 - w, 2 * w), m.shell));
   for (const s of [-1, 1]) {
-    g.add(mesh(new THREE.CylinderGeometry(COLLAR_R, COLLAR_R, HALF_LEN - BAND, 48, 1, true, -Math.PI / 2, Math.PI), m.shell, [0, s * (BAND + (HALF_LEN - BAND) / 2), 0]));
-    g.add(mesh(new THREE.RingGeometry(BORE_R, COLLAR_R, 48, 1, Math.PI, Math.PI).rotateX(-Math.PI / 2), m.shell, [0, s * HALF_LEN, 0]));
+    g.add(mesh(new THREE.CylinderGeometry(COLLAR_R, COLLAR_R, HALF_LEN - BAND, 96, 1, true, -Math.PI / 2, Math.PI), m.shell, [0, s * (BAND + (HALF_LEN - BAND) / 2), 0]));
+    g.add(mesh(new THREE.RingGeometry(BORE_R, COLLAR_R, 96, 1, Math.PI, Math.PI).rotateX(-Math.PI / 2), m.shell, [0, s * HALF_LEN, 0]));
   }
-  g.add(mesh(new THREE.CylinderGeometry(BORE_R, BORE_R, HALF_LEN * 2, 48, 1, true, -Math.PI / 2, Math.PI), m.babbitt));
+  g.add(mesh(new THREE.CylinderGeometry(BORE_R, BORE_R, HALF_LEN * 2, 96, 1, true, -Math.PI / 2, Math.PI), m.babbitt));
   // Split faces and bolted split-joint flanges
   for (const s of [-1, 1]) {
     g.add(mesh(new THREE.BoxGeometry(RS - BORE_R, HALF_LEN * 2, 0.012), m.shell, [s * (BORE_R + (RS - BORE_R) / 2), 0, 0.006]));
-    g.add(mesh(new RoundedBoxGeometry(0.09, 0.2, 0.1, 2, 0.012), m.shell, [s * (RS + 0.04), 0, 0.05]));
+    g.add(mesh(new RoundedBoxGeometry(0.09, 0.2, 0.1, 4, 0.012), m.shell, [s * (RS + 0.04), 0, 0.05]));
     if (upper) g.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.05, 6), m.bolt, [s * (RS + 0.04), 0, 0.125], [Math.PI / 2, 0, 0]));
   }
   // Two axial oil-feed grooves along the split line, in the lower half's bore
@@ -208,7 +211,7 @@ function buildLiner(m: Mats, stamp: THREE.Material | null) {
   const upper = new THREE.Group();
   const upperHalf = linerHalf(m, true, stamp);
   // Brass oil ring hanging through the crown slot, riding where the journal would be
-  const ring = mesh(new THREE.TorusGeometry(0.3, 0.018, 12, 64).rotateX(Math.PI / 2), m.brass, [0, 0, BORE_R - 0.3 + 0.018]);
+  const ring = mesh(new THREE.TorusGeometry(0.3, 0.018, 24, 128).rotateX(Math.PI / 2), m.brass, [0, 0, BORE_R - 0.3 + 0.018]);
   upperHalf.add(ring);
   upper.add(orient(upperHalf));
   const lower = new THREE.Group();
@@ -265,20 +268,23 @@ function buildNameplate(renderer: THREE.WebGLRenderer, m: Mats, logo: Promise<HT
   const pw = 0.6, ph = pw * (H / W);
   const x = WIDTH / 2 + 0.016;
   const group = new THREE.Group();
-  group.add(mesh(new RoundedBoxGeometry(0.018, ph + 0.03, pw + 0.03, 2, 0.006), m.ironDark, [x, 0.47, 0]));
+  group.add(mesh(new RoundedBoxGeometry(0.018, ph + 0.03, pw + 0.03, 4, 0.006), m.ironDark, [x, 0.47, 0]));
   const face = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph).rotateY(Math.PI / 2), new THREE.MeshStandardMaterial({ map: tex, metalness: 0.5, roughness: 0.36 }));
   face.position.set(x + 0.01, 0.47, 0);
   group.add(face);
   for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
-    group.add(mesh(new THREE.SphereGeometry(0.012, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), m.washer, [x + 0.01, 0.47 + sy * (ph / 2 - 0.022), sz * (pw / 2 - 0.022)], [0, 0, -Math.PI / 2]));
+    group.add(mesh(new THREE.SphereGeometry(0.012, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), m.washer, [x + 0.01, 0.47 + sy * (ph / 2 - 0.022), sz * (pw / 2 - 0.022)], [0, 0, -Math.PI / 2]));
   }
   return { group, dispose: () => tex.dispose() };
 }
 
 // ── Scene ──────────────────────────────────────────────────────────────────
 
-function buildScene({ renderer, still, invalidate }: StageContext, mode: { current: ExplodeMode }): StageScene {
+function buildScene({ renderer, still, invalidate, grain }: StageContext, mode: { current: ExplodeMode }): StageScene {
   const m = materials();
+  // Cast housing; machined liner shell, babbitt bore and hardware
+  grain('cast', [m.iron, m.ironDark], { repeat: 3, bump: 0.5 });
+  grain('brushed', [m.shell, m.babbitt, m.bolt, m.washer, m.seal, m.brass], { repeat: 2, bump: 0.2 });
   const root = new THREE.Group();
   const logo = loadImage(DODGE_LOGO);
 
@@ -306,10 +312,21 @@ function buildScene({ renderer, still, invalidate }: StageContext, mode: { curre
   root.add(base, cap, liner.upper, liner.lower);
 
   let e = still ? STILL_EXPLODE : 0;
+  let v = 0;
   const tick = (dt: number, time: number) => {
     const target = mode.current === 'exploded' ? 1 : mode.current === 'assembled' ? 0 : still ? STILL_EXPLODE : explodeAt(time);
-    // Ease towards the target so switching modes never jumps; snap for still frames.
-    e = dt === 0 ? target : e + (target - e) * Math.min(1, dt * 3.2);
+    if (dt === 0) {
+      e = target; // still frames snap
+      v = 0;
+    } else {
+      // Critically damped spring (exact step), so a mode switch accelerates in and
+      // settles without a velocity jump, at any frame rate.
+      const x = e - target;
+      const k = Math.exp(-OMEGA * dt);
+      const tmp = (v + OMEGA * x) * dt;
+      v = (v - OMEGA * tmp) * k;
+      e = target + (x + tmp) * k;
+    }
     cap.position.y = 1.4 * e;
     liner.upper.position.y = AXIS_Y + 0.7 * e;
     liner.lower.position.y = AXIS_Y + 0.24 * e;

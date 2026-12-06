@@ -68,7 +68,7 @@ export interface Content {
     skip: string;
     sequence: string;
   };
-  about: { label: string; title: string; body: string; nationalAddress: string };
+  about: { label: string; title: string; body: string[]; nationalAddress: string };
   partners: {
     label: string;
     note: string;
@@ -117,7 +117,6 @@ export interface Content {
     body: string;
     /** Manufacturer names stay in Latin script; the closing phrase is translated. */
     brands: string[];
-    brandsMore: string;
     cta: string;
     /** RFQ form option, also used as the category title in the request. */
     rfqLabel: string;
@@ -182,13 +181,13 @@ export interface Content {
 
 export const COMPANY = {
   legalName: 'Power Zone Trading Establishment',
-  phoneDisplay: '+966 (13) 312-5749',
-  phoneHref: 'tel:+966133125749',
+  phoneDisplay: '+966 55 766 1938',
+  phoneHref: 'tel:+966557661938',
   email: 'info@pzonetradingksa.com',
   emailHref: 'mailto:info@pzonetradingksa.com',
   profileUrl: 'https://www.pzonetradingksa.com/odoo/documents/6Ox6Y7LGSVO6kvlnS5Xhywob7f',
   nationalAddress: 'ENAB4386',
-  coords: '27.0112° N, 49.6583° E',
+  coords: '27.0046° N, 49.6460° E',
 } as const;
 
 /** Product photos from the original site, for the three showcased solutions. */
@@ -215,11 +214,11 @@ const en: Content = {
   nav: {
     home: 'Home',
     about: 'About Us',
-    products: 'Products',
+    products: 'Authorized Distributorships',
     solutions: 'Solutions',
-    brands: 'Brands & Partnerships',
+    brands: 'Brand Portfolio',
     contact: 'Contact',
-    cta: 'Request a Quote',
+    cta: 'Submit an Inquiry',
     menu: 'Menu',
     close: 'Close',
     langLabel: 'Language',
@@ -229,12 +228,15 @@ const en: Content = {
     eyebrow: 'Industrial Electrical & Mechanical Supply',
     title: [[{ text: 'Concept' }], [{ text: 'to ' }, { text: 'Commissioning.', accent: true }]],
     support: [
-      { text: 'Direct OEM equipment', strong: true },
-      { text: ', ' },
-      { text: 'retrofits', strong: true },
-      { text: ', and ' },
-      { text: 'obsolete part replacements', strong: true },
-      { text: '.' },
+      { text: 'From ' },
+      { text: 'OEM equipment supply', strong: true },
+      { text: ' and ' },
+      { text: 'cross-brand replacements', strong: true },
+      { text: ' to ' },
+      { text: 'advanced retrofit solutions', strong: true },
+      { text: ' and ' },
+      { text: 'obsolete equipment sourcing', strong: true },
+      { text: ', we deliver reliable electrical and mechanical solutions that keep industries moving.' },
     ],
     primary: 'Explore Distributorships',
     secondary: 'Contact us',
@@ -242,7 +244,7 @@ const en: Content = {
     localTime: 'Local · AST',
     scroll: 'Scroll',
     replay: 'Replay intro',
-    proof: '40+ OEM brands',
+    proof: 'Global OEM Network',
     hint: '// Hover any unit to inspect',
     load: { label: 'Plant load', nominal: 'Nominal', peak: 'Peak surge' },
   },
@@ -253,8 +255,11 @@ const en: Content = {
   },
   about: {
     label: 'About Us',
-    title: 'Industrial power and motion, from concept to commissioning.',
-    body: 'We are a comprehensive solution provider for Industrial Electric Motors, Variable Frequency Drives, Mech. Power Transmission, Low Voltage Products, and Condition Monitoring.',
+    title: 'INDUSTRIAL EXPERTISE. ENGINEERED FOR CONTINUITY.',
+    body: [
+      'Power Zone Trading Est. (PZT) is an industrial electrical and mechanical solutions provider, delivering OEM equipment, replacement and retrofit solutions, and support for obsolete equipment across demanding industrial sectors.',
+      'Through our network of leading global manufacturers, technical expertise and commitment to dependable supply, we help industries maintain operations, extend equipment life and overcome complex equipment challenges.',
+    ],
     nationalAddress: 'National Address',
   },
   partners: {
@@ -268,7 +273,7 @@ const en: Content = {
     eyebrow: 'CORE PRODUCT PORTFOLIO // IEC · NEMA · ATEX',
     title: 'Engineered systems for critical plant operations.',
     sub: 'Scroll to inspect our three core industrial electrical and mechanical supply divisions.',
-    cta: 'Request for Quotation',
+    cta: 'Submit an Inquiry',
     scope: 'Supply scope',
     distributor: 'Authorized distributor',
     divisions: [
@@ -332,7 +337,7 @@ const en: Content = {
           'ABB Drives: General Purpose, Industrial, Micro and Machinery Drives. Drive Services (Installation, Commissioning, Troubleshooting, Retrofit & Repair).',
       },
     ],
-    requestFor: 'Request a quote for this category',
+    requestFor: 'Submit an inquiry for this category',
     close: 'Close',
     pillars: [
       {
@@ -392,9 +397,8 @@ const en: Content = {
     eyebrow: 'SOLUTION 01 // ENGINEERING & RETROFIT',
     title: 'CROSS-BRAND MOTOR REPLACEMENT',
     body: 'Replacing obsolete, damaged or discontinued motors with suitable alternatives across leading manufacturers. PZT supports motor identification, technical matching and replacement solutions to help maintain equipment compatibility and operational reliability.',
-    brands: ['ABB', 'BALDOR', 'INNOMOTICS', 'SIEMENS', 'GE', 'WEG'],
-    brandsMore: 'AND OTHER MAJOR MANUFACTURERS',
-    cta: 'Request for Quotation',
+    brands: ['ABB', 'BALDOR', 'INNOMOTICS'],
+    cta: 'Submit an Inquiry',
     rfqLabel: 'Solution 01 — Cross-Brand Motor Replacement',
     caption: 'An existing motor is uncoupled and lifted off its base, and an ABB replacement motor is lowered onto the same mounting pads and coupled to the driven equipment.',
     stages: ['01 // EXISTING MOTOR', '02 // REMOVAL', '03 // ALIGNMENT', '04 // ABB REPLACEMENT', '05 // INSTALLATION', '06 // OPERATIONAL'],
@@ -409,22 +413,22 @@ const en: Content = {
     title: 'Talk to an applications engineer.',
     intro:
       'Share load data, nameplate details or a bill of materials and our team will come back with a sized proposal.',
-    addressLabel: 'Address',
-    address: ['Office 13, 4th Floor, BISCO Tower', 'Madinnah Al Munnawarah Road', 'Jubail 31951', 'Kingdom of Saudi Arabia'],
+    addressLabel: 'Al-Jubail Headquarters',
+    address: ['4386 BISCO Building, Al Safat District', 'Al Madinah Al Munawwarah Street', 'Al Jubail 35514, Kingdom of Saudi Arabia'],
     phoneLabel: 'Phone',
     emailLabel: 'Email',
     coordsLabel: 'Coordinates',
     profile: 'Company Profile (PDF)',
     form: {
-      title: 'Request for Quote',
+      title: 'Submit an Inquiry',
       name: 'Full name',
       company: 'Company',
       email: 'Work email',
       category: 'Product category',
       categoryPlaceholder: 'Select a category',
-      requirements: 'Technical requirements',
-      requirementsPlaceholder: 'e.g. 2 × 75 kW IE3 motors, 400 V / 50 Hz, with matching drives',
-      submit: 'Submit RFQ',
+      requirements: 'Requirement details',
+      requirementsPlaceholder: 'Example:\nMotor : Electric\n50HP, 1770RPM, 3PH, 60HZ, 326T, TEFC, F1',
+      submit: 'Submit Inquiry',
       sending: 'Transmitting…',
       required: 'Required',
       invalidEmail: 'Enter a valid email address',
@@ -459,11 +463,11 @@ const ar: Content = {
   nav: {
     home: 'الرئيسية',
     about: 'من نحن',
-    products: 'المنتجات',
+    products: 'الوكالات المعتمدة',
     solutions: 'الحلول',
-    brands: 'العلامات والشراكات',
+    brands: 'محفظة العلامات التجارية',
     contact: 'تواصل معنا',
-    cta: 'اطلب عرض سعر',
+    cta: 'تقديم استفسار',
     menu: 'القائمة',
     close: 'إغلاق',
     langLabel: 'اللغة',
@@ -473,12 +477,15 @@ const ar: Content = {
     eyebrow: 'توريد المعدات الكهربائية والميكانيكية الصناعية',
     title: [[{ text: 'الفكرة' }], [{ text: 'إلى ' }, { text: 'التشغيل.', accent: true }]],
     support: [
-      { text: 'معدات أصلية مباشرة من المصنّعين', strong: true },
-      { text: '، ' },
-      { text: 'وتحديث الأنظمة', strong: true },
-      { text: '، ' },
-      { text: 'وبدائل القطع المتقادمة', strong: true },
-      { text: '.' },
+      { text: 'من ' },
+      { text: 'توريد المعدات الأصلية', strong: true },
+      { text: ' و' },
+      { text: 'الاستبدال عبر مختلف العلامات التجارية', strong: true },
+      { text: '، إلى ' },
+      { text: 'حلول التحديث المتقدمة', strong: true },
+      { text: ' و' },
+      { text: 'توفير المعدات المتقادمة', strong: true },
+      { text: '، نقدّم حلولًا كهربائية وميكانيكية موثوقة تُبقي الصناعات في حركة مستمرة.' },
     ],
     primary: 'استكشف الوكالات',
     secondary: 'تواصل معنا',
@@ -486,7 +493,7 @@ const ar: Content = {
     localTime: 'التوقيت المحلي',
     scroll: 'مرّر',
     replay: 'إعادة المقدمة',
-    proof: '+٤٠ علامة عالمية',
+    proof: 'شبكة عالمية من المصنّعين الأصليين',
     hint: '// مرّر فوق أي وحدة لفحصها',
     load: { label: 'حمل المحطة', nominal: 'اعتيادي', peak: 'ذروة قصوى' },
   },
@@ -497,8 +504,12 @@ const ar: Content = {
   },
   about: {
     label: 'من نحن',
-    title: 'القدرة والحركة الصناعية، من الفكرة إلى التشغيل.',
-    body: 'نحن مزوّد حلول متكامل للمحركات الكهربائية الصناعية، ومغيّرات السرعة، ونقل القدرة الميكانيكية، ومنتجات الجهد المنخفض، ومراقبة الحالة.',
+    title: 'خبرة صناعية. مصمَّمة لاستمرارية التشغيل.',
+    body: [
+      // Latin name in a directional isolate (LRI…PDI), so its full stop stays put in RTL.
+      '\u2066Power Zone Trading Est. (PZT)\u2069 مزوّد حلول كهربائية وميكانيكية صناعية، يقدّم المعدات الأصلية، وحلول الاستبدال والتحديث، والدعم للمعدات المتقادمة عبر القطاعات الصناعية ذات المتطلبات العالية.',
+      'ومن خلال شبكتنا من كبار المصنّعين العالميين، وخبرتنا الفنية، والتزامنا بالتوريد الموثوق، نساعد الصناعات على استمرارية عملياتها، وإطالة عمر معداتها، وتجاوز تحديات المعدات المعقدة.',
+    ],
     nationalAddress: 'العنوان الوطني',
   },
   partners: {
@@ -512,7 +523,7 @@ const ar: Content = {
     eyebrow: 'محفظة المنتجات الأساسية // IEC · NEMA · ATEX',
     title: 'أنظمة هندسية لعمليات المصانع الحرجة.',
     sub: 'مرّر لاستعراض أقسام التوريد الثلاثة للمعدات الكهربائية والميكانيكية الصناعية.',
-    cta: 'طلب عرض سعر',
+    cta: 'تقديم استفسار',
     scope: 'نطاق التوريد',
     distributor: 'موزع معتمد',
     divisions: [
@@ -576,7 +587,7 @@ const ar: Content = {
           'مغيّرات سرعة ABB: للأغراض العامة والصناعية والصغيرة وللآلات. خدمات مغيّرات السرعة (التركيب والتشغيل وتحرّي الأعطال والتحديث والإصلاح).',
       },
     ],
-    requestFor: 'اطلب عرض سعر لهذه الفئة',
+    requestFor: 'قدّم استفسارًا لهذه الفئة',
     close: 'إغلاق',
     pillars: [
       {
@@ -629,9 +640,8 @@ const ar: Content = {
     eyebrow: 'الحل 01 // الهندسة والتحديث',
     title: 'استبدال المحركات عبر مختلف العلامات التجارية',
     body: 'استبدال المحركات المتقادمة أو التالفة أو المتوقفة عن الإنتاج ببدائل مناسبة من كبار المصنّعين. تدعم PZT تحديد المحرك والمطابقة الفنية وحلول الاستبدال، للمحافظة على توافق المعدات وموثوقية التشغيل.',
-    brands: ['ABB', 'BALDOR', 'INNOMOTICS', 'SIEMENS', 'GE', 'WEG'],
-    brandsMore: 'وغيرها من كبار المصنّعين',
-    cta: 'طلب عرض سعر',
+    brands: ['ABB', 'BALDOR', 'INNOMOTICS'],
+    cta: 'تقديم استفسار',
     rfqLabel: 'الحل 01 — استبدال المحركات عبر مختلف العلامات التجارية',
     caption: 'يُفصل المحرك الحالي ويُرفع عن قاعدته، ثم يُنزل محرك ABB البديل على وسائد التثبيت نفسها ويُوصل بالمعدة المُدارة.',
     stages: ['01 // المحرك الحالي', '02 // الإزالة', '03 // المحاذاة', '04 // بديل ABB', '05 // التركيب', '06 // التشغيل'],
@@ -645,22 +655,22 @@ const ar: Content = {
     label: 'تواصل معنا',
     title: 'تحدّث مع مهندس تطبيقات.',
     intro: 'شاركنا بيانات الأحمال أو بيانات لوحة المحرك أو قائمة المواد، وسيعود إليك فريقنا بعرض محدد المقاسات.',
-    addressLabel: 'العنوان',
-    address: ['مكتب 13، الطابق الرابع، برج بيسكو', 'طريق المدينة المنورة', 'الجبيل 31951', 'المملكة العربية السعودية'],
+    addressLabel: 'المقر الرئيسي — الجبيل',
+    address: ['مبنى بيسكو 4386، حي الصفاة', 'شارع المدينة المنورة', 'الجبيل 35514، المملكة العربية السعودية'],
     phoneLabel: 'الهاتف',
     emailLabel: 'البريد الإلكتروني',
     coordsLabel: 'الإحداثيات',
     profile: 'ملف الشركة (PDF)',
     form: {
-      title: 'طلب عرض سعر',
+      title: 'تقديم استفسار',
       name: 'الاسم الكامل',
       company: 'الشركة',
       email: 'البريد الإلكتروني للعمل',
       category: 'فئة المنتج',
       categoryPlaceholder: 'اختر الفئة',
-      requirements: 'المتطلبات الفنية',
-      requirementsPlaceholder: 'مثال: محركان 75 كيلوواط IE3، ‏400 فولت / 50 هرتز، مع مغيّرات سرعة مطابقة',
-      submit: 'إرسال الطلب',
+      requirements: 'تفاصيل المتطلبات',
+      requirementsPlaceholder: 'مثال:\nالمحرك: كهربائي\n50HP, 1770RPM, 3PH, 60HZ, 326T, TEFC, F1',
+      submit: 'إرسال الاستفسار',
       sending: 'جارٍ الإرسال…',
       required: 'حقل مطلوب',
       invalidEmail: 'أدخل بريدًا إلكترونيًا صحيحًا',

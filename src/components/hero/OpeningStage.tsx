@@ -29,9 +29,10 @@ function measureSlot(stage: HTMLElement | null): Slot | null {
 
 /**
  * Fixed, click-through stage. The mark is centred by flexbox on the viewport's
- * exact centre — no offsets. During the hand-off it is moved by translate and
- * resized (not scaled) toward the navbar slot, both read from the master clock,
- * so the SVG stays crisp and lands pixel-identical to the navbar mark.
+ * exact centre — no offsets. During the hand-off it moves toward the navbar slot
+ * by translate3d + scale only, both read from the master clock: compositor-only
+ * properties, so the glide never triggers layout or paint. It lands exactly on
+ * the slot's box, where the navbar's own mark takes over.
  */
 export function OpeningStage({ clock, mode, onSkip }: { clock: MotionValue<number>; mode: StageMode; onSkip: () => void }) {
   const { t } = useLang();
@@ -52,9 +53,9 @@ export function OpeningStage({ clock, mode, onSkip }: { clock: MotionValue<numbe
     if (mode === 'handoff') live.current.slot = measureSlot(stageRef.current);
   }, [mode]);
 
-  const size = useTransform(clock, (v) => {
+  const scale = useTransform(clock, (v) => {
     const { slot, size0: s0 } = live.current;
-    return slot ? lerp(s0, slot.size, handoffK(v)) : s0;
+    return slot ? lerp(1, slot.size / s0, handoffK(v)) : 1;
   });
   const x = useTransform(clock, (v) => {
     const { slot } = live.current;
@@ -69,7 +70,12 @@ export function OpeningStage({ clock, mode, onSkip }: { clock: MotionValue<numbe
     // Dynamic viewport height: on phones the mark sits on the centre of what is
     // actually visible, not of a box that runs under the browser's toolbars.
     <div ref={stageRef} className="pointer-events-none fixed inset-0 z-[90] flex h-dvh min-h-[100dvh] w-full flex-col items-center justify-center px-6">
-      <motion.div aria-hidden="true" data-pz-stage-logo="" className="shrink-0" style={{ width: size, height: size, x, y }}>
+      <motion.div
+        aria-hidden="true"
+        data-pz-stage-logo=""
+        className="shrink-0"
+        style={{ width: size0, height: size0, x, y, scale, willChange: 'transform, opacity' }}
+      >
         <PowerZoneLogoIntro clock={clock} hairline={200 / size0} className="block h-full w-full" />
       </motion.div>
 

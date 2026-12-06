@@ -7,9 +7,9 @@ import { asset } from '../../lib/asset';
 /**
  * DIV-02 stage: a family of ABB-style low-voltage wall drives on a machined plinth.
  * The hero drive feeds a coupled motor through a cable. One modulation curve
- * (30 → 50 → 42.5 Hz) drives the panel display, the pulse cadence along the cable
- * and the motor's shaft and fan speed, so all three move together. No model
- * numbers or datasheet figures appear anywhere.
+ * (30 → 50 → 42.5 → 60 Hz, held, → 30) drives the panel display, the pulse cadence
+ * along the cable and the motor's shaft and fan speed, so all three move together.
+ * No model numbers or datasheet figures appear anywhere.
  */
 
 const ABB_EMBLEM = asset('images/abb-logo.png');
@@ -17,10 +17,20 @@ const EMBLEM_ASPECT = 342 / 152;
 
 // ── Operating curve ────────────────────────────────────────────────────────
 
-/** [time s, Hz] keyframes; eased between, repeating every 20 s. */
-const CURVE: [number, number][] = [[0, 30], [5, 50], [8, 50], [11.5, 42.5], [14, 42.5], [18, 30], [20, 30]];
-const PERIOD = 20;
-const STILL_HZ = 42.5;
+/**
+ * [time s, Hz] keyframes, eased between and repeating every PERIOD. The 60 Hz
+ * plateau (3,600 rpm) holds dead steady for HOLD_60 seconds so it can be read.
+ */
+const HOLD_60 = 3.5;
+const CURVE: [number, number][] = [
+  [0, 30], [4.5, 50], [7, 50], [10, 42.5], [12, 42.5], [15.5, 60], [15.5 + HOLD_60, 60], [23.5, 30], [25, 30],
+];
+const PERIOD = CURVE[CURVE.length - 1][0];
+const STILL_HZ = 60;
+/** Full scale of the panel bar and the HUD flow meter. */
+const FULL_HZ = 60;
+/** easeInOutSine: zero speed at both ends, so every change of frequency starts and lands softly. */
+const easeInOutSine = (k: number) => 0.5 - 0.5 * Math.cos(Math.PI * k);
 
 function frequencyAt(t: number) {
   const x = ((t % PERIOD) + PERIOD) % PERIOD;
@@ -28,15 +38,14 @@ function frequencyAt(t: number) {
     const [t1, f1] = CURVE[i];
     const [t0, f0] = CURVE[i - 1];
     if (x <= t1) {
-      const k = (x - t0) / (t1 - t0);
-      const s = k * k * (3 - 2 * k); // smoothstep: no jumps in speed
-      return f0 + (f1 - f0) * s;
+      if (f0 === f1 || t1 === t0) return f1; // a hold is exact, not approximately steady
+      return f0 + (f1 - f0) * easeInOutSine((x - t0) / (t1 - t0));
     }
   }
   return CURVE[0][1];
 }
-/** Synchronous speed of a 4-pole motor: 120·f / 4. Physics, not a datasheet value. */
-const rpmAt = (hz: number) => 30 * hz;
+/** Synchronous speed of a 2-pole motor: 120·f / 2, so 60 Hz reads 3,600 rpm. Physics, not a datasheet value. */
+const rpmAt = (hz: number) => 60 * hz;
 
 // ── Materials ──────────────────────────────────────────────────────────────
 
@@ -86,8 +95,8 @@ function buildDrive(m: Mats, w: number, h: number, d: number, screen: THREE.Mate
   const front = d / 2;
 
   // Mounting stand, cable bay, heatsink and cover
-  g.add(mesh(new RoundedBoxGeometry(w * 0.8, bay * 0.6, d * 0.7, 2, 0.01), m.housingDark, [0, bay * 0.3, -d * 0.1]));
-  g.add(mesh(new RoundedBoxGeometry(w * 0.96, h - bay * 0.6, sinkD, 2, 0.015), m.sink, [0, bay * 0.6 + (h - bay * 0.6) / 2, zSink]));
+  g.add(mesh(new RoundedBoxGeometry(w * 0.8, bay * 0.6, d * 0.7, 4, 0.01), m.housingDark, [0, bay * 0.3, -d * 0.1]));
+  g.add(mesh(new RoundedBoxGeometry(w * 0.96, h - bay * 0.6, sinkD, 4, 0.015), m.sink, [0, bay * 0.6 + (h - bay * 0.6) / 2, zSink]));
   const fins = Math.max(6, Math.round(w / 0.065));
   const fin = new THREE.InstancedMesh(new THREE.BoxGeometry(0.014, h * 0.82, sinkD * 0.9), m.sink, fins);
   const tmp = new THREE.Object3D();
@@ -99,8 +108,8 @@ function buildDrive(m: Mats, w: number, h: number, d: number, screen: THREE.Mate
   fin.castShadow = true;
   g.add(fin);
   const coverH = h - bay;
-  g.add(mesh(new RoundedBoxGeometry(w, coverH, coverD, 3, Math.min(0.035, w * 0.05)), m.housing, [0, bay + coverH / 2, zCover]));
-  g.add(mesh(new RoundedBoxGeometry(w * 0.98, bay * 0.92, coverD * 0.94, 2, 0.015), m.housingDark, [0, bay * 0.5 + bay * 0.04, zCover - 0.01]));
+  g.add(mesh(new RoundedBoxGeometry(w, coverH, coverD, 4, Math.min(0.035, w * 0.05)), m.housing, [0, bay + coverH / 2, zCover]));
+  g.add(mesh(new RoundedBoxGeometry(w * 0.98, bay * 0.92, coverD * 0.94, 4, 0.015), m.housingDark, [0, bay * 0.5 + bay * 0.04, zCover - 0.01]));
 
   // Vent slots, top and bottom of the cover
   const slots = (y: number, n: number) => {
@@ -112,7 +121,7 @@ function buildDrive(m: Mats, w: number, h: number, d: number, screen: THREE.Mate
   // Recessed control panel: graphic display, soft keys, navigation pad, start / stop
   const pw = w * 0.5, ph = coverH * 0.34;
   const py = bay + coverH * 0.6;
-  g.add(mesh(new RoundedBoxGeometry(pw, ph, 0.03, 2, 0.01), m.bezel, [0, py, front + 0.008]));
+  g.add(mesh(new RoundedBoxGeometry(pw, ph, 0.03, 4, 0.01), m.bezel, [0, py, front + 0.008]));
   const lw = pw * 0.8, lh = lw * 0.5;
   const ly = py + ph / 2 - lh / 2 - ph * 0.08;
   const lcd = new THREE.Mesh(new THREE.PlaneGeometry(lw, lh), screen);
@@ -120,12 +129,12 @@ function buildDrive(m: Mats, w: number, h: number, d: number, screen: THREE.Mate
   g.add(lcd);
   const k = pw * 0.12;
   const keysY = ly - lh / 2 - k * 0.7;
-  for (const sx of [-1, 1]) g.add(mesh(new RoundedBoxGeometry(k * 1.6, k * 0.5, 0.012, 1, 0.004), m.key, [sx * pw * 0.28, keysY, front + 0.026]));
+  for (const sx of [-1, 1]) g.add(mesh(new RoundedBoxGeometry(k * 1.6, k * 0.5, 0.012, 4, 0.004), m.key, [sx * pw * 0.28, keysY, front + 0.026]));
   const navY = keysY - k * 1.4;
-  g.add(mesh(new THREE.CylinderGeometry(k * 0.75, k * 0.75, 0.014, 24), m.key, [0, navY, front + 0.026], [Math.PI / 2, 0, 0]));
-  g.add(mesh(new THREE.CylinderGeometry(k * 0.32, k * 0.32, 0.018, 20), m.bezel, [0, navY, front + 0.028], [Math.PI / 2, 0, 0]));
-  g.add(mesh(new THREE.CylinderGeometry(k * 0.42, k * 0.42, 0.016, 20), m.start, [pw * 0.3, navY, front + 0.027], [Math.PI / 2, 0, 0]));
-  g.add(mesh(new THREE.CylinderGeometry(k * 0.42, k * 0.42, 0.016, 20), m.stop, [-pw * 0.3, navY, front + 0.027], [Math.PI / 2, 0, 0]));
+  g.add(mesh(new THREE.CylinderGeometry(k * 0.75, k * 0.75, 0.014, 96), m.key, [0, navY, front + 0.026], [Math.PI / 2, 0, 0]));
+  g.add(mesh(new THREE.CylinderGeometry(k * 0.32, k * 0.32, 0.018, 96), m.bezel, [0, navY, front + 0.028], [Math.PI / 2, 0, 0]));
+  g.add(mesh(new THREE.CylinderGeometry(k * 0.42, k * 0.42, 0.016, 96), m.start, [pw * 0.3, navY, front + 0.027], [Math.PI / 2, 0, 0]));
+  g.add(mesh(new THREE.CylinderGeometry(k * 0.42, k * 0.42, 0.016, 96), m.stop, [-pw * 0.3, navY, front + 0.027], [Math.PI / 2, 0, 0]));
 
   // ABB emblem decal, top-left of the cover, at the PNG's own proportions
   if (emblem) {
@@ -148,9 +157,9 @@ function buildDrive(m: Mats, w: number, h: number, d: number, screen: THREE.Mate
 function buildMotor(m: Mats) {
   const g = new THREE.Group();
   const R = 0.26, L = 0.66, cy = 0.4;
-  g.add(mesh(new RoundedBoxGeometry(0.95, 0.06, 0.5, 2, 0.01), m.plinth, [0.05, 0.03, 0]));
-  for (const x of [-0.2, 0.2]) for (const z of [-0.16, 0.16]) g.add(mesh(new RoundedBoxGeometry(0.16, 0.16, 0.1, 2, 0.015), m.iron, [x, 0.14, z]));
-  g.add(mesh(new THREE.CylinderGeometry(R, R, L, 40), m.iron, [0, cy, 0], [0, 0, Math.PI / 2]));
+  g.add(mesh(new RoundedBoxGeometry(0.95, 0.06, 0.5, 4, 0.01), m.plinth, [0.05, 0.03, 0]));
+  for (const x of [-0.2, 0.2]) for (const z of [-0.16, 0.16]) g.add(mesh(new RoundedBoxGeometry(0.16, 0.16, 0.1, 4, 0.015), m.iron, [x, 0.14, z]));
+  g.add(mesh(new THREE.CylinderGeometry(R, R, L, 96), m.iron, [0, cy, 0], [0, 0, Math.PI / 2]));
   const n = 28;
   const fin = new THREE.InstancedMesh(new THREE.BoxGeometry(L - 0.06, 0.05, 0.014), m.iron, n);
   const tmp = new THREE.Object3D();
@@ -166,14 +175,14 @@ function buildMotor(m: Mats) {
   fin.count = k;
   fin.castShadow = true;
   g.add(fin);
-  for (const s of [-1, 1]) g.add(mesh(new THREE.CylinderGeometry(R + 0.03, R + 0.03, 0.05, 40), m.iron, [s * (L / 2 + 0.02), cy, 0], [0, 0, Math.PI / 2]));
-  g.add(mesh(new RoundedBoxGeometry(0.2, 0.13, 0.2, 2, 0.02), m.iron, [0.05, cy + R + 0.08, 0]));
+  for (const s of [-1, 1]) g.add(mesh(new THREE.CylinderGeometry(R + 0.03, R + 0.03, 0.05, 96), m.iron, [s * (L / 2 + 0.02), cy, 0], [0, 0, Math.PI / 2]));
+  g.add(mesh(new RoundedBoxGeometry(0.2, 0.13, 0.2, 4, 0.02), m.iron, [0.05, cy + R + 0.08, 0]));
 
   // Fan cowl: open grille rings in front of a turning fan
   const cowlX = -L / 2 - 0.13;
-  const cowl = mesh(new THREE.CylinderGeometry(R + 0.04, R + 0.03, 0.2, 40, 1, true), new THREE.MeshStandardMaterial({ color: '#2B323C', roughness: 0.42, metalness: 0.82, side: THREE.DoubleSide }), [cowlX, cy, 0], [0, 0, Math.PI / 2]);
+  const cowl = mesh(new THREE.CylinderGeometry(R + 0.04, R + 0.03, 0.2, 96, 1, true), new THREE.MeshStandardMaterial({ color: '#2B323C', roughness: 0.42, metalness: 0.82, side: THREE.DoubleSide }), [cowlX, cy, 0], [0, 0, Math.PI / 2]);
   g.add(cowl);
-  for (const r of [0.1, 0.19, 0.27]) g.add(mesh(new THREE.TorusGeometry(r, 0.008, 6, 40), m.iron, [cowlX - 0.1, cy, 0], [0, Math.PI / 2, 0]));
+  for (const r of [0.1, 0.19, 0.27]) g.add(mesh(new THREE.TorusGeometry(r, 0.008, 24, 128), m.iron, [cowlX - 0.1, cy, 0], [0, Math.PI / 2, 0]));
   for (let i = 0; i < 4; i++) g.add(mesh(new THREE.BoxGeometry(0.012, (R + 0.03) * 2, 0.012), m.iron, [cowlX - 0.1, cy, 0], [(i / 4) * Math.PI, 0, 0]));
   const fan = new THREE.Group();
   fan.position.set(cowlX - 0.04, cy, 0);
@@ -182,14 +191,14 @@ function buildMotor(m: Mats) {
     blade.geometry.translate(0, R * 0.45, 0);
     fan.add(blade);
   }
-  fan.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.04, 20), m.iron, [0, 0, 0], [0, 0, Math.PI / 2]));
+  fan.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.04, 96), m.iron, [0, 0, 0], [0, 0, Math.PI / 2]));
   g.add(fan);
 
   // Shaft and coupling hub with an index stripe so the speed reads at a glance
-  g.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.2, 24), m.steel, [L / 2 + 0.14, cy, 0], [0, 0, Math.PI / 2]));
+  g.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.2, 96), m.steel, [L / 2 + 0.14, cy, 0], [0, 0, Math.PI / 2]));
   const hub = new THREE.Group();
   hub.position.set(L / 2 + 0.25, cy, 0);
-  hub.add(mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.08, 32), m.steel, [0, 0, 0], [0, 0, Math.PI / 2]));
+  hub.add(mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.08, 96), m.steel, [0, 0, 0], [0, 0, Math.PI / 2]));
   hub.add(new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.03, 0.012), new THREE.MeshBasicMaterial({ color: '#00AEEF', toneMapped: false })).translateZ(0.106));
   g.add(hub);
   return { group: g, fan, hub };
@@ -197,15 +206,18 @@ function buildMotor(m: Mats) {
 
 // ── Display ────────────────────────────────────────────────────────────────
 
-/** Graphic panel display: output frequency, a bar against 50 Hz, and the waveform. */
-function makeDisplay() {
-  const W = 512, H = 256;
+/** Graphic panel display: output frequency, a bar against full scale, and the waveform. */
+function makeDisplay(renderer: THREE.WebGLRenderer) {
+  // Drawn in 512×256 units on a 2× backing canvas, so digits stay sharp at 4K density.
+  const W = 512, H = 256, SS = 2;
   const c = document.createElement('canvas');
-  c.width = W;
-  c.height = H;
+  c.width = W * SS;
+  c.height = H * SS;
   const g = c.getContext('2d')!;
+  g.scale(SS, SS);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
   const draw = (hz: number, phase: number) => {
     g.fillStyle = '#071523';
     g.fillRect(0, 0, W, H);
@@ -220,12 +232,12 @@ function makeDisplay() {
     g.font = "500 30px 'JetBrains Mono', ui-monospace, monospace";
     g.fillStyle = '#7DD3FC';
     g.fillText('Hz', 22 + g.measureText(`${hz.toFixed(1)}`).width * (64 / 30) + 14, 116);
-    // Bar against 50 Hz
+    // Bar against full scale
     g.strokeStyle = 'rgba(125,211,252,0.5)';
     g.lineWidth = 2;
     g.strokeRect(22, 138, 300, 20);
     g.fillStyle = '#00AEEF';
-    g.fillRect(25, 141, 294 * Math.min(1, hz / 50), 14);
+    g.fillRect(25, 141, 294 * Math.min(1, hz / FULL_HZ), 14);
     // Waveform: cycles across the panel scale with frequency
     g.strokeStyle = '#38BDF8';
     g.lineWidth = 3;
@@ -270,16 +282,20 @@ interface Readout {
   flow: HTMLSpanElement | null;
 }
 
-function buildScene({ renderer, still, invalidate }: StageContext, readout: Readout): StageScene {
+function buildScene({ renderer, still, invalidate, grain }: StageContext, readout: Readout): StageScene {
   const m = materials();
+  // Powder-coated cover (fine, low relief), cast motor frame, machined heatsink, plinth and shaft
+  grain('cast', [m.housing, m.housingDark], { repeat: 4, bump: 0.12 });
+  grain('cast', [m.iron], { repeat: 3, bump: 0.5 });
+  grain('brushed', [m.sink, m.plinth, m.steel, m.gland, m.blade], { repeat: 2, bump: 0.25 });
   const root = new THREE.Group();
 
   // Machined plinth
-  root.add(mesh(new RoundedBoxGeometry(4.3, 0.16, 2.1, 2, 0.03), m.plinth, [0, 0.08, 0]));
+  root.add(mesh(new RoundedBoxGeometry(4.3, 0.16, 2.1, 4, 0.03), m.plinth, [0, 0.08, 0]));
   const top = 0.16;
 
   // Displays and emblem texture
-  const display = makeDisplay();
+  const display = makeDisplay(renderer);
   const screen = new THREE.MeshBasicMaterial({ map: display.tex, toneMapped: false });
   const idleTex = makeIdleDisplay();
   const idle = new THREE.MeshBasicMaterial({ map: idleTex, toneMapped: false });
@@ -324,15 +340,15 @@ function buildScene({ renderer, still, invalidate }: StageContext, readout: Read
     new THREE.Vector3(1.38, top + 0.4, 0.56),
     new THREE.Vector3(1.37, top + 0.74, 0.42),
   ], false, 'centripetal');
-  root.add(mesh(new THREE.TubeGeometry(path, 180, 0.024, 10), m.cable, [0, 0, 0]));
+  root.add(mesh(new THREE.TubeGeometry(path, 320, 0.024, 24), m.cable, [0, 0, 0]));
   const sheath = new THREE.Mesh(
-    new THREE.TubeGeometry(path, 180, 0.031, 10),
+    new THREE.TubeGeometry(path, 320, 0.031, 24),
     new THREE.MeshBasicMaterial({ color: '#00AEEF', transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }),
   );
   root.add(sheath);
   const PULSES = 8;
   const pulseMat = new THREE.MeshBasicMaterial({ color: '#7DD3FC', transparent: true, toneMapped: false });
-  const pulseGeo = new THREE.SphereGeometry(0.034, 12, 8);
+  const pulseGeo = new THREE.SphereGeometry(0.034, 32, 16);
   const pulses = Array.from({ length: PULSES }, () => {
     const p = new THREE.Mesh(pulseGeo, pulseMat.clone());
     root.add(p);
@@ -344,6 +360,8 @@ function buildScene({ renderer, still, invalidate }: StageContext, readout: Read
   let phase = 0; // display waveform phase
   let shaft = 0; // motor shaft angle
   let lastDraw = -1;
+  let lastHz = '';
+  let lastRpm = '';
   const tick = (dt: number, time: number) => {
     const hz = still ? STILL_HZ : frequencyAt(time);
     // Pulse cadence ∝ frequency: the same spacing, travelling faster
@@ -356,16 +374,19 @@ function buildScene({ renderer, still, invalidate }: StageContext, readout: Read
     pulses.forEach((p, i) => {
       const u = (flow + i / PULSES) % 1;
       p.position.copy(path.getPointAt(u));
-      (p.material as THREE.MeshBasicMaterial).opacity = Math.min(1, u * 8, (1 - u) * 8) * (0.45 + 0.55 * (hz / 50));
+      (p.material as THREE.MeshBasicMaterial).opacity = Math.min(1, u * 8, (1 - u) * 8) * (0.45 + 0.55 * (hz / FULL_HZ));
     });
-    // Display and HUD refresh at ~12 fps; the 3D keeps the full frame rate
-    if (dt === 0 || time - lastDraw > 0.08) {
+    // The panel texture redraws at ~30 fps (the waveform scrolls smoothly); the HUD
+    // writes straight to the DOM, and only when the shown value actually changes.
+    if (dt === 0 || time - lastDraw > 1 / 30) {
       lastDraw = time;
       display.draw(hz, phase);
-      if (readout.hz) readout.hz.textContent = `${hz.toFixed(1)} Hz`;
-      if (readout.rpm) readout.rpm.textContent = `${Math.round(rpmAt(hz)).toLocaleString('en-US')} rpm`;
-      if (readout.flow) readout.flow.style.transform = `scaleX(${(hz / 50).toFixed(3)})`;
     }
+    const hzText = `${hz.toFixed(1)} Hz`;
+    const rpmText = `${(Math.round(rpmAt(hz) / 10) * 10).toLocaleString('en-US')} rpm`;
+    if (readout.hz && hzText !== lastHz) readout.hz.textContent = lastHz = hzText;
+    if (readout.rpm && rpmText !== lastRpm) readout.rpm.textContent = lastRpm = rpmText;
+    if (readout.flow) readout.flow.style.transform = `scaleX(${(hz / FULL_HZ).toFixed(4)})`;
   };
   document.fonts?.ready.then(() => !disposed && invalidate());
 
@@ -398,7 +419,7 @@ export function Vfd3DShowcase({ caption, onReveal }: { caption: string; onReveal
       build={build}
       onReveal={onReveal}
       overlay={() => (
-        <div className="pointer-events-none absolute start-3 top-3 flex flex-col gap-1 font-mono text-[8.5px] tracking-[0.14em] text-[#BAE6FD] sm:text-[9.5px]" dir="ltr">
+        <div className="pointer-events-none absolute start-3 top-3 flex flex-col gap-1 font-mono text-[8.5px] tabular-nums tracking-[0.14em] text-[#BAE6FD] antialiased [font-feature-settings:'tnum'_1,'zero'_1] sm:text-[9.5px]" dir="ltr">
           <span className={HUD_ROW}>
             <span className={HUD_KEY}>Output freq</span>
             <span ref={(el) => (readout.current.hz = el)}>{STILL_HZ.toFixed(1)} Hz</span>
@@ -413,7 +434,7 @@ export function Vfd3DShowcase({ caption, onReveal }: { caption: string; onReveal
               <span
                 ref={(el) => (readout.current.flow = el)}
                 className="absolute inset-0 origin-left bg-[#00AEEF]"
-                style={{ transform: `scaleX(${STILL_HZ / 50})` }}
+                style={{ transform: `scaleX(${STILL_HZ / FULL_HZ})` }}
               />
             </span>
           </span>
