@@ -155,6 +155,7 @@ export function Navbar({ hidden = false, markHidden = false }: { hidden?: boolea
         {open && (
           <motion.div
             id="mobile-menu"
+            data-resume-scroll
             key="mobile-menu"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}

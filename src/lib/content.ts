@@ -133,7 +133,6 @@ export interface Content {
   contact: {
     label: string;
     title: string;
-    intro: string;
     addressLabel: string;
     address: string[];
     phoneLabel: string;
@@ -257,20 +256,20 @@ const en: Content = {
     label: 'About Us',
     title: 'INDUSTRIAL EXPERTISE. ENGINEERED FOR CONTINUITY.',
     body: [
-      'Power Zone Trading Est. (PZT) is an industrial electrical and mechanical solutions provider, delivering OEM equipment, replacement and retrofit solutions, and support for obsolete equipment across demanding industrial sectors.',
+      'Established in 2015, Power Zone Trading Est. (PZT) is an industrial electrical and mechanical solutions provider, delivering OEM equipment, replacement and retrofit solutions, and support for obsolete equipment across demanding industrial sectors.',
       'Through our network of leading global manufacturers, technical expertise and commitment to dependable supply, we help industries maintain operations, extend equipment life and overcome complex equipment challenges.',
     ],
     nationalAddress: 'National Address',
   },
   partners: {
-    label: 'Authorized partners & OEM supply',
-    title: 'Forty OEM lines. One engineering desk.',
+    label: 'Global industrial supply & sourcing',
+    title: 'Connected to Brands. Committed to Performance.',
     note: 'Direct OEM procurement across motors, drives, switchgear, instrumentation and motion control.',
     viewMarquee: 'Marquee',
     viewAll: 'View all 40',
   },
   products: {
-    eyebrow: 'CORE PRODUCT PORTFOLIO // IEC · NEMA · ATEX',
+    eyebrow: 'CORE PRODUCT PORTFOLIO',
     title: 'Engineered systems for critical plant operations.',
     sub: 'Scroll to inspect our three core industrial electrical and mechanical supply divisions.',
     cta: 'Submit an Inquiry',
@@ -410,9 +409,7 @@ const en: Content = {
   },
   contact: {
     label: 'Get in touch',
-    title: 'Talk to an applications engineer.',
-    intro:
-      'Share load data, nameplate details or a bill of materials and our team will come back with a sized proposal.',
+    title: 'Connect with Our Sales & Engineering Team',
     addressLabel: 'Al-Jubail Headquarters',
     address: ['4386 BISCO Building, Al Safat District', 'Al Madinah Al Munawwarah Street', 'Al Jubail 35514, Kingdom of Saudi Arabia'],
     phoneLabel: 'Phone',
@@ -507,20 +504,20 @@ const ar: Content = {
     title: 'خبرة صناعية. مصمَّمة لاستمرارية التشغيل.',
     body: [
       // Latin name in a directional isolate (LRI…PDI), so its full stop stays put in RTL.
-      '\u2066Power Zone Trading Est. (PZT)\u2069 مزوّد حلول كهربائية وميكانيكية صناعية، يقدّم المعدات الأصلية، وحلول الاستبدال والتحديث، والدعم للمعدات المتقادمة عبر القطاعات الصناعية ذات المتطلبات العالية.',
+      'تأسست عام 2015، \u2066Power Zone Trading Est. (PZT)\u2069 مزوّد حلول كهربائية وميكانيكية صناعية، يقدّم المعدات الأصلية، وحلول الاستبدال والتحديث، والدعم للمعدات المتقادمة عبر القطاعات الصناعية ذات المتطلبات العالية.',
       'ومن خلال شبكتنا من كبار المصنّعين العالميين، وخبرتنا الفنية، والتزامنا بالتوريد الموثوق، نساعد الصناعات على استمرارية عملياتها، وإطالة عمر معداتها، وتجاوز تحديات المعدات المعقدة.',
     ],
     nationalAddress: 'العنوان الوطني',
   },
   partners: {
-    label: 'الشركاء وتوريد المصنّعين',
-    title: 'أربعون علامة مصنّعة. مكتب هندسي واحد.',
+    label: 'التوريد والمصادر الصناعية العالمية',
+    title: 'متصلون بالعلامات. ملتزمون بالأداء.',
     note: 'توريد مباشر من المصنّعين للمحركات ومغيّرات السرعة والمفاتيح الكهربائية والأجهزة الدقيقة والتحكم في الحركة.',
     viewMarquee: 'شريط متحرك',
     viewAll: 'عرض الـ 40',
   },
   products: {
-    eyebrow: 'محفظة المنتجات الأساسية // IEC · NEMA · ATEX',
+    eyebrow: 'محفظة المنتجات الأساسية',
     title: 'أنظمة هندسية لعمليات المصانع الحرجة.',
     sub: 'مرّر لاستعراض أقسام التوريد الثلاثة للمعدات الكهربائية والميكانيكية الصناعية.',
     cta: 'تقديم استفسار',
@@ -653,8 +650,7 @@ const ar: Content = {
   },
   contact: {
     label: 'تواصل معنا',
-    title: 'تحدّث مع مهندس تطبيقات.',
-    intro: 'شاركنا بيانات الأحمال أو بيانات لوحة المحرك أو قائمة المواد، وسيعود إليك فريقنا بعرض محدد المقاسات.',
+    title: 'تواصل مع فريق المبيعات والهندسة',
     addressLabel: 'المقر الرئيسي — الجبيل',
     address: ['مبنى بيسكو 4386، حي الصفاة', 'شارع المدينة المنورة', 'الجبيل 35514، المملكة العربية السعودية'],
     phoneLabel: 'الهاتف',

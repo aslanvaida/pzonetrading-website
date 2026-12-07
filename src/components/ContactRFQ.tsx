@@ -61,9 +61,7 @@ function ContactDetails() {
 
   return (
     <div className="flex h-full flex-col bg-white p-6 md:p-10">
-      <p className="max-w-[42ch] text-[17px] leading-relaxed text-ink/80">{t.contact.intro}</p>
-
-      <div className="mt-8 flex-1">
+      <div className="flex-1 [&>div:first-child]:border-t-0 [&>div:first-child]:pt-0">
         <div className={row}>
           <MapPin className="mt-0.5 h-4 w-4 text-signal-ink" strokeWidth={1.5} aria-hidden="true" />
           <div>

@@ -295,7 +295,7 @@ export function Hero({ intro, onHandoff, onLanded, onReplay, onInspect }: {
           <motion.div {...reveal(3, follow)} className="mt-7 flex flex-wrap items-center gap-3">
             <Magnetic>
               <a
-                href="#brands"
+                href="#products"
                 className="group inline-flex h-11 items-center gap-2.5 rounded-[2px] border border-[#56D2FF]/40 bg-linear-to-b from-[#19B9F5] to-[#0096D6] px-6 text-[13px] font-medium tracking-[0.02em] text-[#050911] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_24px_-8px_rgba(0,174,239,0.5)] transition-all duration-300 ease-industrial hover:brightness-110"
               >
                 {t.hero.primary}

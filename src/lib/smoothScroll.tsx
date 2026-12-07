@@ -39,6 +39,9 @@ function AnchorLinks() {
       const target = document.getElementById(id);
       if (!target) return;
       e.preventDefault();
+      // A link in an overlay that paused scrolling (the mobile menu) closes it: resume
+      // now, since resuming later resets Lenis and would cancel the glide mid-flight.
+      if (lenis.isStopped && a?.closest('[data-resume-scroll]')) lenis.start();
       glideTo(lenis, target);
       if (window.location.hash !== `#${id}`) window.history.pushState(null, '', `#${id}`);
     };
