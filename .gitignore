@@ -5,3 +5,7 @@ dist
 *.tsbuildinfo
 .DS_Store
 *.log
+
+# Build zip archives
+pzone-website-build.zip
+pzone-website-root-build.zip
