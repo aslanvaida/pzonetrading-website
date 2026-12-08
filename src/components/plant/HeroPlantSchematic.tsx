@@ -263,7 +263,8 @@ export function HeroPlantSchematic({ live, still, touring, surge, onSelect, onFi
   // Desktop composition: the plant is sized and anchored from the hero frame (see
   // LEFT_STOP / TIP_CLEAR / GUTTER) rather than pushed down until it clears the copy;
   // a gradient behind the copy keeps the text readable over it. Phones keep the
-  // stacked layout (the plant fills the bottom of the hero, below the copy).
+  // stacked layout (the plant fills the bottom of the hero, below the copy), inset to the
+  // copy's 20px margins so the flare tower never touches the screen edge.
   useEffect(() => {
     const el = root.current;
     const frame = el?.parentElement;
@@ -429,7 +430,7 @@ export function HeroPlantSchematic({ live, still, touring, surge, onSelect, onFi
     <PlantContext.Provider value={handlers}>
       <div
         ref={root}
-        className="pz-plant pointer-events-none absolute inset-0 z-10"
+        className="pz-plant pointer-events-none absolute inset-0 z-10 max-md:inset-x-5"
         data-live={live || undefined}
         data-still={still || undefined}
         data-paused={!inView || hidden || undefined}
