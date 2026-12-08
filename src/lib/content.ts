@@ -2,8 +2,13 @@ import { asset } from './asset';
 
 export type Lang = 'en' | 'ar';
 export type PillarId = 'motors' | 'vfd' | 'lv' | 'mpt' | 'cm';
-/** What the RFQ form can be pre-set to: a product line or an engineering solution. */
-export type QuoteCategory = PillarId | 'replacement';
+/** The inquiry form's product categories, in display order. */
+export const QUOTE_CATEGORIES = ['motors', 'vfd', 'mpt', 'replacement', 'other'] as const;
+export type QuoteCategory = (typeof QUOTE_CATEGORIES)[number];
+/** Product lines without a category of their own (LV products, condition monitoring) go under Other. */
+export function toQuoteCategory(id: PillarId | QuoteCategory): QuoteCategory {
+  return (QUOTE_CATEGORIES as readonly string[]).includes(id) ? (id as QuoteCategory) : 'other';
+}
 
 export interface Pillar {
   id: PillarId;
@@ -119,7 +124,6 @@ export interface Content {
     brands: string[];
     cta: string;
     /** RFQ form option, also used as the category title in the request. */
-    rfqLabel: string;
     caption: string;
     /** HUD titles, e.g. "01 // EXISTING MOTOR". */
     stages: [string, string, string, string, string, string];
@@ -146,6 +150,7 @@ export interface Content {
       email: string;
       category: string;
       categoryPlaceholder: string;
+      categories: Record<QuoteCategory, string>;
       requirements: string;
       requirementsPlaceholder: string;
       submit: string;
@@ -186,7 +191,7 @@ export const COMPANY = {
   emailHref: 'mailto:info@pzonetradingksa.com',
   profileUrl: 'https://www.pzonetradingksa.com/odoo/documents/6Ox6Y7LGSVO6kvlnS5Xhywob7f',
   nationalAddress: 'ENAB4386',
-  coords: '27.0046° N, 49.6460° E',
+  coords: `27°00'17.5"N 49°39'23.8"E`,
 } as const;
 
 /** Product photos from the original site, for the three showcased solutions. */
@@ -398,7 +403,6 @@ const en: Content = {
     body: 'Replacing obsolete, damaged or discontinued motors with suitable alternatives across leading manufacturers. PZT supports motor identification, technical matching and replacement solutions to help maintain equipment compatibility and operational reliability.',
     brands: ['ABB', 'BALDOR', 'INNOMOTICS'],
     cta: 'Submit an Inquiry',
-    rfqLabel: 'Solution 01 — Cross-Brand Motor Replacement',
     caption: 'An existing motor is uncoupled and lifted off its base, and an ABB replacement motor is lowered onto the same mounting pads and coupled to the driven equipment.',
     stages: ['01 // EXISTING MOTOR', '02 // REMOVAL', '03 // ALIGNMENT', '04 // ABB REPLACEMENT', '05 // INSTALLATION', '06 // OPERATIONAL'],
     stagesShort: ['Existing', 'Removal', 'Alignment', 'ABB match', 'Install', 'Operational'],
@@ -423,6 +427,13 @@ const en: Content = {
       email: 'Work email',
       category: 'Product category',
       categoryPlaceholder: 'Select a category',
+      categories: {
+        motors: 'Industrial Electric Motors',
+        vfd: 'Variable Frequency Drives',
+        mpt: 'MPT (Dodge Industrial Inc.)',
+        replacement: 'Cross-Brand Motor Replacement',
+        other: 'Other Industrial Requirements',
+      },
       requirements: 'Requirement details',
       requirementsPlaceholder: 'Example:\nMotor : Electric\n50HP, 1770RPM, 3PH, 60HZ, 326T, TEFC, F1',
       submit: 'Submit Inquiry',
@@ -639,7 +650,6 @@ const ar: Content = {
     body: 'استبدال المحركات المتقادمة أو التالفة أو المتوقفة عن الإنتاج ببدائل مناسبة من كبار المصنّعين. تدعم PZT تحديد المحرك والمطابقة الفنية وحلول الاستبدال، للمحافظة على توافق المعدات وموثوقية التشغيل.',
     brands: ['ABB', 'BALDOR', 'INNOMOTICS'],
     cta: 'تقديم استفسار',
-    rfqLabel: 'الحل 01 — استبدال المحركات عبر مختلف العلامات التجارية',
     caption: 'يُفصل المحرك الحالي ويُرفع عن قاعدته، ثم يُنزل محرك ABB البديل على وسائد التثبيت نفسها ويُوصل بالمعدة المُدارة.',
     stages: ['01 // المحرك الحالي', '02 // الإزالة', '03 // المحاذاة', '04 // بديل ABB', '05 // التركيب', '06 // التشغيل'],
     stagesShort: ['الحالي', 'الإزالة', 'المحاذاة', 'مطابقة ABB', 'التركيب', 'التشغيل'],
@@ -664,6 +674,13 @@ const ar: Content = {
       email: 'البريد الإلكتروني للعمل',
       category: 'فئة المنتج',
       categoryPlaceholder: 'اختر الفئة',
+      categories: {
+        motors: 'المحركات الكهربائية الصناعية',
+        vfd: 'مغيّرات السرعة (VFD)',
+        mpt: 'نقل القدرة الميكانيكية (Dodge Industrial Inc.)',
+        replacement: 'استبدال المحركات عبر مختلف العلامات التجارية',
+        other: 'متطلبات صناعية أخرى',
+      },
       requirements: 'تفاصيل المتطلبات',
       requirementsPlaceholder: 'مثال:\nالمحرك: كهربائي\n50HP, 1770RPM, 3PH, 60HZ, 326T, TEFC, F1',
       submit: 'إرسال الاستفسار',
@@ -701,6 +718,5 @@ export const CONTENT: Record<Lang, Content> = { en, ar };
 
 /** Title of an RFQ category, as shown in the form and sent with the request. */
 export function quoteCategoryTitle(t: Content, id: QuoteCategory | ''): string {
-  if (id === 'replacement') return t.solution01.rfqLabel;
-  return t.solutions.pillars.find((p) => p.id === id)?.title ?? '';
+  return id ? t.contact.form.categories[id] : '';
 }

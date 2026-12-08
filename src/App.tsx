@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { LangProvider, useLang } from './lib/i18n';
-import type { QuoteCategory } from './lib/content';
+import { toQuoteCategory, type PillarId, type QuoteCategory } from './lib/content';
 import { describe, type Equipment } from './components/plant/equipmentData';
 import { Navbar } from './components/Navbar';
 import { Hero, type IntroState } from './components/Hero';
@@ -106,8 +106,8 @@ function Page() {
   }, [locked, lenis]);
 
   const requestQuote = useCallback(
-    (id?: QuoteCategory, note?: string) => {
-      setPreset((p) => ({ id, note, nonce: (p?.nonce ?? 0) + 1 }));
+    (id?: QuoteCategory | PillarId, note?: string) => {
+      setPreset((p) => ({ id: id && toQuoteCategory(id), note, nonce: (p?.nonce ?? 0) + 1 }));
       // Let the drawer start closing before scrolling.
       window.setTimeout(() => scrollToId('contact'), 120);
     },

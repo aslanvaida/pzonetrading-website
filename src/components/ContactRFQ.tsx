@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, ChevronDown, Crosshair, FileDown, Mail, MapPin, Phone } from 'lucide-react';
-import { COMPANY, quoteCategoryTitle, type QuoteCategory } from '../lib/content';
+import { COMPANY, QUOTE_CATEGORIES, quoteCategoryTitle, type QuoteCategory } from '../lib/content';
 import { buildMailto, makeReference, submitRFQ, type RFQData, type RFQResult } from '../lib/rfq';
 import { useLang } from '../lib/i18n';
 import { EASE, VIEWPORT, fadeUp, stagger, tween } from '../lib/motion';
@@ -319,12 +319,9 @@ export function ContactRFQ({ preset }: { preset: QuotePreset | null }) {
                           }`}
                         >
                           <option value="" disabled>{f.categoryPlaceholder}</option>
-                          {t.solutions.pillars.map((p, i) => (
-                            <option key={p.id} value={p.id}>
-                              {String(i + 1).padStart(2, '0')} — {p.title}
-                            </option>
+                          {QUOTE_CATEGORIES.map((id) => (
+                            <option key={id} value={id}>{f.categories[id]}</option>
                           ))}
-                          <option value="replacement">{t.solution01.rfqLabel}</option>
                         </select>
                         <ChevronDown className="pointer-events-none absolute end-0 top-1/2 mt-1 h-4 w-4 -translate-y-1/2 text-muted" strokeWidth={1.5} aria-hidden="true" />
                       </div>

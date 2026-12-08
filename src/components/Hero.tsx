@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
 import { ArrowRight, MapPin, RotateCcw, Zap } from 'lucide-react';
 import { useLang } from '../lib/i18n';
@@ -9,7 +9,7 @@ import type { Equipment } from './plant/equipmentData';
 import { TypewriterHeadline } from './TypewriterHeadline';
 import { OpeningStage } from './hero/OpeningStage';
 import { StageCanvas } from './hero/StageCanvas';
-import { FRAME_MS, T } from './hero/sequence';
+import { T } from './hero/sequence';
 
 /** playing → mark on stage; handoff → hero reveals while the mark glides to the nav; done → settled. */
 export type IntroState = 'playing' | 'handoff' | 'done';
@@ -17,14 +17,11 @@ export type IntroState = 'playing' | 'handoff' | 'done';
 /** Delay between successive pieces of hero copy (s). */
 const STAGGER = 0.08;
 
-/**
- * The site container minus the hero panel's own inset (10px, md 16px), so hero
- * content shares the navbar's exact left and right edges at every width.
- */
 /** Shared by the eyebrow and the SEC-01 marker, so both sit on one baseline. */
 const EYEBROW_TYPE = 'font-mono text-[11px] leading-4 sm:text-xs';
 const HERO_TOP = 'pt-28 sm:pt-32 lg:pt-[13vh]';
-const HERO_CONTAINER = 'mx-auto w-full max-w-[1408px] px-2.5 md:px-6';
+/** The navbar's container, so hero content shares its exact left and right edges. */
+const HERO_CONTAINER = 'mx-auto w-full max-w-[1440px] px-5 md:px-10';
 
 function useRiyadhClock() {
   const fmt = () =>
@@ -131,28 +128,6 @@ export function Hero({ intro, onHandoff, onLanded, onReplay, onInspect }: {
   const instant = useReducedMotion() === true;
   const still = instant || !playing;
 
-  // The frame's light border arrives by transform only. The hero is laid out at its
-  // final, inset geometry from the first frame; during the intro the border ring is
-  // scaled out past the section's clipped edge, then eases back in at the hand-off.
-  // No padding, height or radius ever animates, so the plant never re-lays out.
-  const ringRef = useRef<HTMLDivElement>(null);
-  const [ringOut, setRingOut] = useState('none');
-  useLayoutEffect(() => {
-    const ring = ringRef.current;
-    const section = ring?.parentElement;
-    if (!ring || !section || !playing) return;
-    const fit = () => {
-      const w = ring.offsetWidth;
-      const h = ring.offsetHeight;
-      if (!w || !h) return;
-      setRingOut(`scale(${((section.offsetWidth + 4) / w).toFixed(4)}, ${((section.offsetHeight + 4) / h).toFixed(4)})`);
-    };
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(section);
-    return () => ro.disconnect();
-  }, [playing]);
-
   // ── Master clock: the only timeline. Everything below derives from it. ──
   const clock = useMotionValue(playing ? 0 : T.END);
   const ambient = useTransform(clock, [T.HANDOFF, T.END], [1, 0]);
@@ -226,8 +201,8 @@ export function Hero({ intro, onHandoff, onLanded, onReplay, onInspect }: {
   };
 
   return (
-    <section id="home" className="relative overflow-hidden p-2.5 md:p-4">
-      <div className="relative isolate flex min-h-[calc(100svh-20px)] flex-col overflow-hidden rounded-[4px] text-white md:min-h-[calc(100svh-32px)]">
+    <section id="home" className="relative overflow-hidden">
+      <div className="relative isolate flex min-h-svh flex-col overflow-hidden text-white">
         {/* Intro geometry only: it fades out in the hand-off, leaving the refinery backdrop. */}
         {/* While the intro plays the field shares the stage's fixed dvh box, so its spokes meet
             the mark even when the hero frame is taller than a phone screen. */}
@@ -323,20 +298,6 @@ export function Hero({ intro, onHandoff, onLanded, onReplay, onInspect }: {
         <HeroStrip show={revealed} onReplay={instant ? undefined : onReplay} surge={surge} onSurge={() => setSurge((v) => !v)} />
       </div>
 
-      {/* The frame's border: a ring around the frame's box, outside it, so it never covers content. */}
-      <div
-        ref={ringRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-2.5 rounded-[4px] shadow-[0_0_0_24px_var(--color-canvas)] md:inset-4"
-        style={{
-          transform: revealed ? 'none' : ringOut,
-          opacity: revealed || ringOut === 'none' ? 1 : 0,
-          willChange: playing ? 'transform, opacity' : undefined,
-          transition: revealed && playing && !instant
-            ? `transform ${FRAME_MS}ms cubic-bezier(0.22,1,0.36,1), opacity ${FRAME_MS / 2}ms linear`
-            : undefined,
-        }}
-      />
 
       {intro !== 'done' && (
         <OpeningStage
